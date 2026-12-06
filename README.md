@@ -50,27 +50,79 @@ Every project links straight to its **Use Cases** section where one exists — t
 
 ### MarTech & Customer Data
 
-| Repo | What it does |
-|---|---|
-| [PyTagManager](https://github.com/Mullassery/PyTagManager#use-cases) | Debugs GTM implementations: container analysis, semantic DOM graph and tracking recommendations, real-browser runtime diagnosis, site-wide tagging QA, data dictionary, tag execution graph and test candidates, consent audit, and controlled script-impact experiments. |
-| [PyTagShield](https://github.com/Mullassery/PyTagShield) | Consent-aware, privacy-minimizing server-side event pipeline with a Rust core: validation, pseudonymization, data minimization, and destination routing (GA4, Meta CAPI, PostHog, sGTM, webhooks). |
-| [ClusterAudienceKit](https://github.com/Mullassery/ClusterAudienceKit#who-its-for) | Rust-powered customer segmentation: RFM, KMeans/K-Prototypes with automatic K selection, churn/CLV, lookalikes, cohorts, drift detection, streaming segmentation, SQL export to 8 dialects, differential privacy/k-anonymity, and revenue/price intelligence. |
-| [PyReverseETL](https://github.com/Mullassery/PyReverseETL#who-its-for) | Real reverse ETL with Postgres/MySQL/S3/webhook and Salesforce/HubSpot/Marketo/Squid-CRM connectors, PII masking, validation gates, retry/idempotency, and a queryable lineage graph. |
-| [PyCustomerHub](https://github.com/Mullassery/PyCustomerHub#who-its-for--use-cases) | Self-hosted CDP and engagement platform: identity resolution with provenance, real-time audiences, governance and consent-aware activation, durable journeys, Postgres + Kafka, and Web/iOS/Android/JS/Python SDKs. Python client on [PyPI](https://pypi.org/project/pycustomerhub/). |
-| [Squid-CRM](https://github.com/Mullassery/Squid-CRM) | Self-hostable CRM backend, API-compatible with Twenty. Multi-tenant, RBAC, custom objects, GraphQL/REST, and webhooks. Alpha; the frontend is not vendored. Python client on [PyPI](https://pypi.org/project/squid-crm/). |
-| [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Open-source AI voice telephony and outbound campaign platform: a FastAPI control plane (campaigns, contact lists, consent and suppression rules, SLO-capped pacing, audit trail), a Rust voice runtime exposed to Python via PyO3 with an intelligent turn-detection engine (VAD, adaptive endpointing, barge-in classification, semantic waits), a Squid-CRM adapter, and an operator console. Published on PyPI as [`voxora-orchestrator` 0.2.0](https://pypi.org/project/voxora-orchestrator/) and [`voxora-ai-runtime` 0.2.0](https://pypi.org/project/voxora-ai-runtime/); the simulation-only voice bridge is [`voxora-voice-runtime` 0.1.0](https://pypi.org/project/voxora-voice-runtime/) and can also be built from source. Live call simulation only — no real telephony trunk yet. |
+Each repo does one job, works on its own, and hands off to the next over a public,
+versioned contract. Nothing is shared in-process: if you only need segmentation, install
+ClusterAudienceKit and stop there.
 
-**These projects are complementary by design** — each is useful on its own, but together they cover a customer-data lifecycle end to end:
+| Repo | Owns | Does not own |
+|---|---|---|
+| [PyTagManager](https://github.com/Mullassery/PyTagManager#use-cases) | Tag QA: GTM container analysis, runtime tag diagnosis, consent audit, a canonical `event.v1` with a UUID `event_id` | Consent decisions, event delivery |
+| [PyTagShield](https://github.com/Mullassery/PyTagShield) | Server-side collection: consent enforcement per event, pseudonymization and minimization, routing to GA4, Meta CAPI, PostHog, sGTM, webhooks and PyCustomerHub | Profiles, identity |
+| [PyCustomerHub](https://github.com/Mullassery/PyCustomerHub#who-its-for--use-cases) | CDP: identity resolution, profiles, real-time audiences, consent-gated activation, journeys; Web/iOS/Android/JS/Python SDKs ([PyPI](https://pypi.org/project/pycustomerhub/)) | Device testing, CRM records |
+| [ClusterAudienceKit](https://github.com/Mullassery/ClusterAudienceKit#who-its-for) | Segmentation: RFM, clustering, churn/CLV, and warehouse SQL that matches its own classifier row for row | Delivering segments anywhere |
+| [StatGuardian](https://github.com/Mullassery/StatGuardian#who-its-for--use-cases) | Data contracts: `.sg` rules and an HTTP `/validate` gate | Moving data |
+| [PyReverseETL](https://github.com/Mullassery/PyReverseETL#who-its-for) | Activation: warehouse tables to Squid-CRM, Salesforce, HubSpot, Marketo, webhooks, with idempotency keys, dead letters and lineage | Building audiences |
+| [Squid-CRM](https://github.com/Mullassery/Squid-CRM) | System of record: people, companies, custom objects, signed webhooks ([PyPI](https://pypi.org/project/squid-crm/)) | Consent decisions |
+| [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Consented outbound voice campaigns: suppression, calling windows, retries, audit trail ([PyPI](https://pypi.org/project/voxora-orchestrator/)) | CRM write-back (Squid has no call-activity API) |
+| [OmniPilot](https://github.com/Mullassery/OmniPilot) | Mobile/web journey execution and on-screen verification; Python and JS/TS (`@omnipilot/client`) task clients | Reading analytics or CDP data |
+| [QuillSift](https://github.com/Mullassery/QuillSift) + [MudFish](https://github.com/Mullassery/MudFish#who-its-for--use-cases) | Content extraction (QuillSift) and crawling (MudFish) for enrichment and content audits | Tag audits |
 
-- **PyTagManager** — the **measurement** layer: implements and runtime-verifies the analytics tags that generate the events.
-- **PyTagShield** — the **consent and routing** layer: minimizes what leaves the browser and controls which destinations receive it.
-- **PyCustomerHub** — the **ingestion and engagement** layer: resolves identity, evaluates audiences in real time, governs activation, and runs durable journeys across Web, iOS, Android, JS, and Python SDKs.
-- **ClusterAudienceKit** — the **intelligence** layer: turns raw data into segments with RFM analysis, clustering, and churn/CLV scoring.
-- **PyReverseETL** — the **activation** layer: pushes segments to CRM and marketing-automation destinations with PII masking and lineage.
-- **Squid-CRM** — the **system of record** layer: a self-hostable CRM backend for the data the rest of the stack activates into.
-- **Voxora-Studio** — the **outreach** layer: consent-aware outbound voice campaigns that call contacts pulled from the CRM and log outcomes back into it.
+#### How they work as a team
 
-The stack reads as one round trip: **verify capture → enforce consent → ingest → segment → activate → land in CRM → reach the customer (consent-aware outbound calling)** — and each project is built to snap into the others rather than compete with them.
+```mermaid
+flowchart LR
+  PTM[PyTagManager] -- "POST /api/v1/event<br/>event_id + x-correlation-id" --> PTS[PyTagShield]
+  PTS -- "pycustomerhub destination<br/>/v1/track, messageId = event_id" --> PCH[PyCustomerHub]
+  SQ[Squid-CRM] -- "signed webhooks<br/>/v1/squid" --> PCH
+  PCH -- "audience staging table<br/>+ execute-activation" --> PRX[PyReverseETL]
+  CAK[ClusterAudienceKit] -- "export_segment_sql view" --> WH[(Warehouse)]
+  QS[QuillSift / MudFish] -- "extracted fields" --> WH
+  WH --> PRX
+  SG[StatGuardian] -. "/validate gate (strict)" .-> PRX
+  PRX -- "people / companies<br/>Idempotency-Key" --> SQ
+  SQ -- "contacts" --> VX[Voxora-Studio]
+  OP[OmniPilot] -. "drives the app; checks<br/>the profile in PCH" .-> PCH
+```
+
+| Hand-off | Contract | What makes it safe to retry |
+|---|---|---|
+| PyTagManager → PyTagShield | `POST /api/v1/event`; the response `status` is `accepted`, `partially_accepted`, `backpressure`, `rejected` or `unrouted` | The UUID `event_id` is kept by PyTagShield as its own id |
+| PyTagShield → PyCustomerHub | `type: pycustomerhub` destination, a Segment-shaped `track` with the PCH write key | `messageId` = `event_id`; PCH uses it as the event id |
+| Squid → PyCustomerHub | Squid envelope v1 webhooks to `/v1/squid`, HMAC `x-squid-signature` | Squid's durable delivery log and replay |
+| ClusterAudienceKit → warehouse | `export_segment_sql("Champions", "postgresql", "rfm_scores")` | Pure SQL, same rule as `calculate_rfm` |
+| PyCustomerHub → PyReverseETL | `POST /audiences/{id}/activate-via-reverse-etl` stages consented profiles, then runs `pyreverseetl execute-activation` | Consent is checked per profile before staging |
+| StatGuardian → PyReverseETL | `execute-activation --statguardian-url`; any `error` or `blocking` violation stops the sync | Fails closed on network errors |
+| PyReverseETL → Squid | `/rest/people`, `/rest/companies` creates | A stable `Idempotency-Key` per source record |
+| Squid → Voxora | Contact sync through Voxora's Squid adapter | Consent and suppression stay in Voxora |
+| OmniPilot → PyCustomerHub | [`verify-journey-reached-cdp.ts`](https://github.com/Mullassery/OmniPilot/tree/main/packages/omnipilot-client-js/examples) runs a journey on a device, then reads the test user's profile events | Client-generated UUID task ids |
+
+The same correlation id travels PyTagManager → PyTagShield → PyCustomerHub
+(`x-correlation-id` and `context.correlation_id`), so one interaction can be traced across
+the hops.
+
+**Who decides consent.** The user's choices live in your CMP. PyTagShield enforces them
+per event at collection; PyCustomerHub enforces them per profile at activation; Voxora
+keeps its own calling consent and suppression because telephony rules differ. Squid
+stores records, never consent decisions. ClusterAudienceKit segments; PyCustomerHub
+audiences are what get activated.
+
+**Run the team locally.** Start each service from its own README (PyCustomerHub needs
+Postgres and Redpanda), then point the senders at the receivers: PyTagManager's
+PyTagShield URL, a `pycustomerhub` destination in PyTagShield's YAML, a Squid webhook to
+PCH's `/v1/squid`, and PyReverseETL's `--statguardian-url`. Each README's integration
+section shows the exact config.
+
+**Known gaps in the hand-offs**
+
+- PyCustomerHub's `/v1/*` sources publish to Kafka before answering; with no broker they
+  return `500` and the sender retries.
+- PyReverseETL's Squid destination creates records but cannot update them; a changed
+  record fails with a `409` conflict. Its webhook destination always needs an `auth` block.
+- Squid upserts match on record `id` only; fields marked `isUnique` are not used as match keys.
+- ClusterAudienceKit and PyTagManager publish Squid custom-object write plans, but no repo
+  executes them yet.
+- Voxora shows consent as `unknown` for Squid contacts and keeps call outcomes in its own
+  audit trail, because Squid has no consent or call-activity API.
 
 ### Web data & extraction
 
