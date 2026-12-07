@@ -65,6 +65,9 @@ ClusterAudienceKit and stop there.
 | [Squid-CRM](https://github.com/Mullassery/Squid-CRM) | System of record: people, companies, custom objects, signed webhooks ([PyPI](https://pypi.org/project/squid-crm/)) | Consent decisions |
 | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Consented outbound voice campaigns: suppression, calling windows, retries, audit trail ([PyPI](https://pypi.org/project/voxora-orchestrator/)) | Consent decisions, CRM records (it writes call outcomes back as notes) |
 | [OmniPilot](https://github.com/Mullassery/OmniPilot) | Mobile/web journey execution and on-screen verification; Python and JS/TS (`@omnipilot/client`) task clients | Reading analytics or CDP data |
+| [PyConsent](https://github.com/Mullassery/PyConsent) | The shared `consent.v1` record and `evaluate()` (ALLOW / RESTRICT / DENY / UNKNOWN / REQUIRE_REVALIDATION), with conformance vectors that the Rust ports in PyTagShield, PyCustomerHub and PyReverseETL also pass ([PyPI](https://pypi.org/project/pyconsent/)) | Collecting consent; your CMP does that |
+| [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) | Processing declarations, i.e. records of processing activities (RoPA): legal basis, classification, retention decisions, DPIA screening, transfer and processor registers ([PyPI](https://pypi.org/project/pyprivacycore/)) | Deciding lawfulness |
+| [PyDSR](https://github.com/Mullassery/PyDSR) | Data-subject requests: the `dsr.v1` contract with deadlines, signed per-system tasks, hash-chained evidence, the erasure registry ([PyPI](https://pypi.org/project/pydsr/)) | Each system's own data; systems act on it themselves |
 | [QuillSift](https://github.com/Mullassery/QuillSift) + [MudFish](https://github.com/Mullassery/MudFish#who-its-for--use-cases) | Content extraction (QuillSift) and crawling (MudFish) for enrichment and content audits | Tag audits |
 
 #### How they work as a team
@@ -100,11 +103,42 @@ The same correlation id travels PyTagManager → PyTagShield → PyCustomerHub
 (`x-correlation-id` and `context.correlation_id`), so one interaction can be traced across
 the hops.
 
-**Who decides consent.** The user's choices live in your CMP. PyTagShield enforces them
-per event at collection; PyCustomerHub enforces them per profile at activation; Voxora
-keeps its own calling consent and suppression because telephony rules differ. Squid
-stores records, never consent decisions. ClusterAudienceKit segments; PyCustomerHub
-audiences are what get activated.
+**Who decides consent.** Your CMP does. It sends `consent.v1` records, and each system that acts on data re-checks the purpose and the vendor at the moment it acts. Unknown consent is never permission. A withdrawal or an older revision cannot be overridden by a stale copy.
+
+| Where | When it checks | How |
+|---|---|---|
+| PyTagShield | Each event, and again before each delivery attempt | Consent sent with the event can only narrow the stored record, never widen it. |
+| PyCustomerHub | Each activation and each journey send | The most restrictive record among a profile's merged CMP subjects wins. |
+| PyReverseETL | Each record, immediately before export and on every replay | A suppressed record goes to the dead-letter queue with its reason. |
+| Voxora | Before each dial | Telephony rules such as DND and calling windows stay separate. |
+| PyTagManager | Audit only | Reports tags that fired against the record. |
+
+Squid stores records, never consent decisions. ClusterAudienceKit segments; PyCustomerHub audiences are what get activated.
+
+#### Data-subject requests and erasure
+
+```mermaid
+flowchart LR
+  DSR[PyDSR] -- "dsr-task.v1, signed" --> PCH[PyCustomerHub]
+  DSR -- "dsr-task.v1, signed" --> SQ[Squid-CRM]
+  DSR -- "tombstones" --> REG[(erasure registry)]
+  REG -. "--erasure-policy" .-> PRX[PyReverseETL]
+  PPC[PyPrivacyCore declarations] -. "which systems" .-> DSR
+```
+
+PyDSR records the request and tracks the one-month deadline, then sends each system a signed task.
+
+- **Systems act on their own data:**
+  - PyCustomerHub and Squid each export, correct, erase or restrict their own data and answer with an outcome.
+  - An Art. 17(3) exception must name its ground.
+- **Erased people stay erased:**
+  - PyDSR writes keyed tombstones before it sends any task.
+  - PyReverseETL drops tombstoned people before export, never dead-letters them, and purges old dead-letter rows.
+  - PyCustomerHub's worker drops events that carry erased identities.
+  - Squid refuses to re-create an erased email or phone.
+
+  So a warehouse refresh, a replay or an old dead-letter queue cannot bring the person back.
+- **Evidence:** PyDSR's evidence log is hash-chained and holds no identifiers.
 
 **Run the team locally.** Start each service from its own README (PyCustomerHub needs
 Postgres and Redpanda), then point the senders at the receivers: PyTagManager's
@@ -120,8 +154,14 @@ section shows the exact config.
 - PyReverseETL updates existing Squid people and companies only with `update_existing`
   (3.6.2+, Squid-CRM `main`); the default stays create-only, where a changed record fails
   with a `409`.
-- Voxora shows consent as `unknown` for Squid contacts, because Squid has no consent API.
-  Call outcomes are written back to Squid as notes on the person.
+- Voxora checks `consent.v1` records posted to its own API. Contacts synced from Squid
+  carry no consent, because Squid has no consent API, so they stay `unknown` until the CMP
+  posts a record. Call outcomes are written back to Squid as notes on the person.
+- Data-subject requests reach PyCustomerHub and Squid only. Voxora (recordings and
+  transcripts), PyTagShield (a tombstone check at collection) and StatGuardian (checking
+  requests against PyPrivacyCore declarations) are not connected to PyDSR yet. Squid's
+  restrictions are recorded but not yet applied to its audience exports, which are still
+  in development.
 
 ### Web data & extraction
 
@@ -207,6 +247,9 @@ Installable from PyPI today:
 | Package | Project | What it gives you |
 |---|---|---|
 | `pycustomerhub` | [PyCustomerHub](https://github.com/Mullassery/PyCustomerHub) | Python client for the self-hosted CDP |
+| `pyconsent` | [PyConsent](https://github.com/Mullassery/PyConsent) | `consent.v1` contract and evaluation |
+| `pyprivacycore` | [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) | Processing registry, retention, DPIA screening (Python 3.9+) |
+| `pydsr` | [PyDSR](https://github.com/Mullassery/PyDSR) | Data-subject request orchestration and erasure registry (Python 3.9+) |
 | `squid-crm` | [Squid-CRM](https://github.com/Mullassery/Squid-CRM) | Python client for the CRM API |
 | `mudfish` | [MudFish](https://github.com/Mullassery/MudFish) | Native crawling API and CLI |
 | `syncfleet` | [SyncFleet](https://github.com/Mullassery/SyncFleet) | CLI wrapper for the Rust fleet-sync binary |
