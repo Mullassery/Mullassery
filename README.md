@@ -112,8 +112,9 @@ the hops.
 | PyReverseETL | Each record, immediately before export and on every replay | A suppressed record goes to the dead-letter queue with its reason. |
 | Voxora | Before each dial | Telephony rules such as DND and calling windows stay separate. |
 | PyTagManager | Audit only | Reports tags that fired against the record. |
+| OmniPilot | Test only | Consent-journey scenarios (accept all, reject all, analytics only, withdraw advertising) tap through the banner on a device, then check PyTagShield's delivery log: a denied purpose must reach none of its destinations. |
 
-Squid stores records, never consent decisions. ClusterAudienceKit segments; PyCustomerHub audiences are what get activated.
+Squid stores records, never consent decisions. ClusterAudienceKit segments; PyCustomerHub audiences are what get activated. ClusterAudienceKit marks each segment `analytical` or `activation`: only activation segments carry a purpose, filter members through `consent.v1`, and go into Squid write plans.
 
 #### Data-subject requests and erasure
 
@@ -121,24 +122,31 @@ Squid stores records, never consent decisions. ClusterAudienceKit segments; PyCu
 flowchart LR
   DSR[PyDSR] -- "dsr-task.v1, signed" --> PCH[PyCustomerHub]
   DSR -- "dsr-task.v1, signed" --> SQ[Squid-CRM]
+  DSR -- "dsr-task.v1, signed" --> VOX[Voxora]
   DSR -- "tombstones" --> REG[(erasure registry)]
   REG -. "--erasure-policy" .-> PRX[PyReverseETL]
+  REG -. "checked at collection" .-> PTS[PyTagShield]
   PPC[PyPrivacyCore declarations] -. "which systems" .-> DSR
+  SG[StatGuardian] -. "privacy dsr-coverage" .-> PPC
 ```
 
 PyDSR records the request and tracks the one-month deadline, then sends each system a signed task.
 
 - **Systems act on their own data:**
-  - PyCustomerHub and Squid each export, correct, erase or restrict their own data and answer with an outcome.
+  - PyCustomerHub, Squid and Voxora each export, correct, erase or restrict their own data and answer with an outcome.
+  - Voxora answers `pending` while call recordings still sit with the telephony provider, and lists them for deletion there.
   - An Art. 17(3) exception must name its ground.
 - **Erased people stay erased:**
   - PyDSR writes keyed tombstones before it sends any task.
   - PyReverseETL drops tombstoned people before export, never dead-letters them, and purges old dead-letter rows.
   - PyCustomerHub's worker drops events that carry erased identities.
-  - Squid refuses to re-create an erased email or phone.
+  - Squid and Voxora refuse to re-create an erased email or phone.
+  - PyTagShield suppresses events whose identifiers match the registry, at collection and again before delivery.
 
   So a warehouse refresh, a replay or an old dead-letter queue cannot bring the person back.
 - **Evidence:** PyDSR's evidence log is hash-chained and holds no identifiers.
+- **Declarations:** PyTagShield, PyCustomerHub, Squid, Voxora, PyReverseETL and ClusterAudienceKit each ship `privacy/processing.yaml`, validated by PyPrivacyCore in CI. `TODO` values (controller, contacts) are for each deployment to fill in; `pyprivacycore validate --deployment` fails until they are. StatGuardian checks that every declared system is reachable by PyDSR and that a dataset's columns match its declared data categories.
+- **Provenance:** MudFish pages and QuillSift output record source URL, fetch time, content SHA-256 and extractor version (plus model and schema hash for LLM output).
 
 **Run the team locally.** Start each service from its own README (PyCustomerHub needs
 Postgres and Redpanda), then point the senders at the receivers: PyTagManager's
@@ -157,11 +165,10 @@ section shows the exact config.
 - Voxora checks `consent.v1` records posted to its own API. Contacts synced from Squid
   carry no consent, because Squid has no consent API, so they stay `unknown` until the CMP
   posts a record. Call outcomes are written back to Squid as notes on the person.
-- Data-subject requests reach PyCustomerHub and Squid only. Voxora (recordings and
-  transcripts), PyTagShield (a tombstone check at collection) and StatGuardian (checking
-  requests against PyPrivacyCore declarations) are not connected to PyDSR yet. Squid's
-  restrictions are recorded but not yet applied to its audience exports, which are still
-  in development.
+- ClusterAudienceKit stores no personal data, so it has no DSR endpoint: segment
+  outputs must be erased wherever a deployment keeps them.
+- Squid's restrictions are recorded but not yet applied to its audience exports, which
+  are still in development. No repository applies retention schedules yet.
 
 ### Web data & extraction
 
@@ -251,11 +258,15 @@ Installable from PyPI today:
 | `pyprivacycore` | [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) | Processing registry, retention, DPIA screening (Python 3.9+) |
 | `pydsr` | [PyDSR](https://github.com/Mullassery/PyDSR) | Data-subject request orchestration and erasure registry (Python 3.9+) |
 | `squid-crm` | [Squid-CRM](https://github.com/Mullassery/Squid-CRM) | Python client for the CRM API |
-| `mudfish` | [MudFish](https://github.com/Mullassery/MudFish) | Native crawling API and CLI |
+| `mudfish` | [MudFish](https://github.com/Mullassery/MudFish) | Native crawling API and CLI, with page provenance |
+| `quillsift` | [QuillSift](https://github.com/Mullassery/QuillSift) | Deterministic and LLM extraction, with provenance (Python 3.9+) |
+| `pytagshield` | [PyTagShield](https://github.com/Mullassery/PyTagShield) | Consent-aware event pipeline with an erasure check (Python 3.10+) |
+| `statguardian` | [StatGuardian](https://github.com/Mullassery/StatGuardian) | Data contracts; `statguardian[privacy]` adds declaration and DSR-coverage checks |
+| `clusteraudiencekit` | [ClusterAudienceKit](https://github.com/Mullassery/ClusterAudienceKit) | Segmentation; analytical vs activation segments with `[consent]` |
 | `syncfleet` | [SyncFleet](https://github.com/Mullassery/SyncFleet) | CLI wrapper for the Rust fleet-sync binary |
 | `pyweatherenriched` | [PyWeatherEnriched](https://github.com/Mullassery/PyWeatherEnriched) | Weather-enrichment API (Python 3.10+) |
 | `pyinterviewbot-ai` | [PyInterviewBot](https://github.com/Mullassery/PyInterviewBot) | ASR/LLM/TTS orchestration service (0.1.3, Python 3.11+) |
-| `voxora-orchestrator` | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | FastAPI campaign/call control plane (0.2.2, Python 3.9+) |
+| `voxora-orchestrator` | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | FastAPI campaign/call control plane with a PyDSR endpoint (0.4.0, Python 3.9+) |
 | `voxora-ai-runtime` | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Deterministic mock agent runtime (0.2.0, Python 3.9+) |
 | `voxora-voice-runtime` | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Simulation-only Rust voice bridge / turn detection (0.1.0, Python 3.9+) |
 | `pyrobostudio-sidecar` | [PyRoboStudio](https://github.com/Mullassery/PyRoboStudio) | Data sidecar for the visualization studio |
