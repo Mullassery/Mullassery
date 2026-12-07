@@ -63,7 +63,7 @@ ClusterAudienceKit and stop there.
 | [StatGuardian](https://github.com/Mullassery/StatGuardian#who-its-for--use-cases) | Data contracts: `.sg` rules and an HTTP `/validate` gate | Moving data |
 | [PyReverseETL](https://github.com/Mullassery/PyReverseETL#who-its-for) | Activation: warehouse tables to Squid-CRM, Salesforce, HubSpot, Marketo, webhooks, with idempotency keys, dead letters and lineage | Building audiences |
 | [Squid-CRM](https://github.com/Mullassery/Squid-CRM) | System of record: people, companies, custom objects, signed webhooks ([PyPI](https://pypi.org/project/squid-crm/)) | Consent decisions |
-| [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Consented outbound voice campaigns: suppression, calling windows, retries, audit trail ([PyPI](https://pypi.org/project/voxora-orchestrator/)) | CRM write-back (Squid has no call-activity API) |
+| [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Consented outbound voice campaigns: suppression, calling windows, retries, audit trail ([PyPI](https://pypi.org/project/voxora-orchestrator/)) | Consent decisions, CRM records (it writes call outcomes back as notes) |
 | [OmniPilot](https://github.com/Mullassery/OmniPilot) | Mobile/web journey execution and on-screen verification; Python and JS/TS (`@omnipilot/client`) task clients | Reading analytics or CDP data |
 | [QuillSift](https://github.com/Mullassery/QuillSift) + [MudFish](https://github.com/Mullassery/MudFish#who-its-for--use-cases) | Content extraction (QuillSift) and crawling (MudFish) for enrichment and content audits | Tag audits |
 
@@ -114,15 +114,14 @@ section shows the exact config.
 
 **Known gaps in the hand-offs**
 
-- PyCustomerHub's `/v1/*` sources publish to Kafka before answering; with no broker they
-  return `500` and the sender retries.
-- PyReverseETL's Squid destination creates records but cannot update them; a changed
-  record fails with a `409` conflict. Its webhook destination always needs an `auth` block.
-- Squid upserts match on record `id` only; fields marked `isUnique` are not used as match keys.
 - ClusterAudienceKit and PyTagManager publish Squid custom-object write plans, but no repo
-  executes them yet.
-- Voxora shows consent as `unknown` for Squid contacts and keeps call outcomes in its own
-  audit trail, because Squid has no consent or call-activity API.
+  executes them yet. Squid's `/rest/{object}/upsert` now matches records on `isUnique`
+  fields, so a plan keyed on such a field can be re-sent without duplicates.
+- PyReverseETL updates existing Squid people and companies only with `update_existing`
+  (3.6.2+, Squid-CRM `main`); the default stays create-only, where a changed record fails
+  with a `409`.
+- Voxora shows consent as `unknown` for Squid contacts, because Squid has no consent API.
+  Call outcomes are written back to Squid as notes on the person.
 
 ### Web data & extraction
 
@@ -213,7 +212,7 @@ Installable from PyPI today:
 | `syncfleet` | [SyncFleet](https://github.com/Mullassery/SyncFleet) | CLI wrapper for the Rust fleet-sync binary |
 | `pyweatherenriched` | [PyWeatherEnriched](https://github.com/Mullassery/PyWeatherEnriched) | Weather-enrichment API (Python 3.10+) |
 | `pyinterviewbot-ai` | [PyInterviewBot](https://github.com/Mullassery/PyInterviewBot) | ASR/LLM/TTS orchestration service (0.1.3, Python 3.11+) |
-| `voxora-orchestrator` | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | FastAPI campaign/call control plane (0.2.0, Python 3.9+) |
+| `voxora-orchestrator` | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | FastAPI campaign/call control plane (0.2.2, Python 3.9+) |
 | `voxora-ai-runtime` | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Deterministic mock agent runtime (0.2.0, Python 3.9+) |
 | `voxora-voice-runtime` | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Simulation-only Rust voice bridge / turn detection (0.1.0, Python 3.9+) |
 | `pyrobostudio-sidecar` | [PyRoboStudio](https://github.com/Mullassery/PyRoboStudio) | Data sidecar for the visualization studio |
