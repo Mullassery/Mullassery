@@ -146,6 +146,20 @@ PyDSR records the request and tracks the one-month deadline, then sends each sys
   So a warehouse refresh, a replay or an old dead-letter queue cannot bring the person back.
 - **Evidence:** PyDSR's evidence log is hash-chained and holds no identifiers.
 - **Declarations:** PyTagShield, PyCustomerHub, Squid, Voxora, PyReverseETL and ClusterAudienceKit each ship `privacy/processing.yaml`, validated by PyPrivacyCore in CI. `TODO` values (controller, contacts) are for each deployment to fill in; `pyprivacycore validate --deployment` fails until they are. StatGuardian checks that every declared system is reachable by PyDSR and that a dataset's columns match its declared data categories.
+- **Restrictions and objections:** PyDSR 0.3 records Art. 18 restrictions and Art. 21 objections in its registry.
+  - PyReverseETL (`--restriction-policy`) and ClusterAudienceKit (`consented_members(restrictions=...)`) leave those people out of activation.
+  - Squid excludes them from audience exports (in review, Squid-CRM PR #14).
+  - PyCustomerHub blocks them at its consent gate, and Voxora stops dialling them.
+- **Retention:** each storing repository ships `privacy/retention-targets*.yaml`.
+  - `pyprivacycore retention-plan` turns the deployment's retention policy into cutoffs.
+  - The repository applies them: `python -m voxora.retention`, `pyreverseetl retention`, `squid-server retention`, `api retention` in PyCustomerHub.
+  - Each run logs counts only. The periods are the deployment's decision, and running the job on a schedule is up to the deployment.
+- **Stack report:** `pyprivacycore report <privacy dirs...>` combines every declaration into one document:
+  - the record of processing (RoPA), DPIA screening, processors and transfers;
+  - the retention schedule and data flows;
+  - a list of what each deployment still has to fill in.
+
+  It restates the declarations. It does not establish that any processing is lawful.
 - **Provenance:** MudFish pages and QuillSift output record source URL, fetch time, content SHA-256 and extractor version (plus model and schema hash for LLM output).
 
 **Run the team locally.** Start each service from its own README (PyCustomerHub needs
