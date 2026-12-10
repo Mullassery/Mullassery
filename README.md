@@ -91,12 +91,12 @@ flowchart LR
 |---|---|---|
 | PyTagManager → PyTagShield | `POST /api/v1/event`; the response `status` is `accepted`, `partially_accepted`, `backpressure`, `rejected` or `unrouted` | The UUID `event_id` is kept by PyTagShield as its own id |
 | PyTagShield → PyCustomerHub | `type: pycustomerhub` destination, a Segment-shaped `track` with the PCH write key | `messageId` = `event_id`; PCH uses it as the event id |
-| Squid → PyCustomerHub | Squid envelope v1 webhooks to `/v1/squid`, HMAC `x-squid-signature` | Squid's durable delivery log and replay |
+| Squid-CRM → PyCustomerHub | Squid-CRM envelope v1 webhooks to `/v1/squid`, HMAC `x-squid-signature` | Squid's durable delivery log and replay |
 | ClusterAudienceKit → warehouse | `export_segment_sql("Champions", "postgresql", "rfm_scores")` | Pure SQL, same rule as `calculate_rfm` |
 | PyCustomerHub → PyReverseETL | `POST /audiences/{id}/activate-via-reverse-etl` stages consented profiles, then runs `pyreverseetl execute-activation` | Consent is checked per profile before staging |
 | StatGuardian → PyReverseETL | `execute-activation --statguardian-url`; any `error` or `blocking` violation stops the sync | Fails closed on network errors |
-| PyReverseETL → Squid | `/rest/people`, `/rest/companies` creates | A stable `Idempotency-Key` per source record |
-| Squid → Voxora | Contact sync through Voxora's Squid adapter | Consent and suppression stay in Voxora |
+| PyReverseETL → Squid-CRM | `/rest/people`, `/rest/companies` creates | A stable `Idempotency-Key` per source record |
+| Squid-CRM → Voxora | Contact sync through Voxora's Squid-CRM adapter | Consent and suppression stay in Voxora |
 | OmniPilot → PyCustomerHub | [`verify-journey-reached-cdp.ts`](https://github.com/Mullassery/OmniPilot/tree/main/packages/omnipilot-client-js/examples) runs a journey on a device, then reads the test user's profile events | Client-generated UUID task ids |
 
 The same correlation id travels PyTagManager → PyTagShield → PyCustomerHub
@@ -114,7 +114,7 @@ the hops.
 | PyTagManager | Audit only | Reports tags that fired against the record. |
 | OmniPilot | Test only | Consent-journey scenarios (accept all, reject all, analytics only, withdraw advertising) tap through the banner on a device, then check PyTagShield's delivery log: a denied purpose must reach none of its destinations. |
 
-Squid stores records, never consent decisions. ClusterAudienceKit segments; PyCustomerHub audiences are what get activated. ClusterAudienceKit marks each segment `analytical` or `activation`: only activation segments carry a purpose, filter members through `consent.v1`, and go into Squid write plans.
+Squid-CRM stores records, never consent decisions. ClusterAudienceKit segments; PyCustomerHub audiences are what get activated. ClusterAudienceKit marks each segment `analytical` or `activation`: only activation segments carry a purpose, filter members through `consent.v1`, and go into Squid-CRM write plans.
 
 #### Data-subject requests and erasure
 
@@ -133,28 +133,28 @@ flowchart LR
 PyDSR records the request and tracks the one-month deadline, then sends each system a signed task.
 
 - **Systems act on their own data:**
-  - PyCustomerHub, Squid and Voxora each export, correct, erase or restrict their own data and answer with an outcome.
+  - PyCustomerHub, Squid-CRM and Voxora each export, correct, erase or restrict their own data and answer with an outcome.
   - Voxora answers `pending` while call recordings still sit with the telephony provider, and lists them for deletion there.
   - An Art. 17(3) exception must name its ground.
 - **Erased people stay erased:**
   - PyDSR writes keyed tombstones before it sends any task.
   - PyReverseETL drops tombstoned people before export, never dead-letters them, and purges old dead-letter rows.
   - PyCustomerHub's worker drops events that carry erased identities.
-  - Squid and Voxora refuse to re-create an erased email or phone.
+  - Squid-CRM and Voxora refuse to re-create an erased email or phone.
   - PyTagShield suppresses events whose identifiers match the registry, at collection and again before delivery.
 
   So a warehouse refresh, a replay or an old dead-letter queue cannot bring the person back.
 - **Evidence:** PyDSR's evidence log is hash-chained and holds no identifiers.
-- **Declarations:** PyTagShield, PyCustomerHub, Squid, Voxora, PyReverseETL and ClusterAudienceKit each ship `privacy/processing.yaml`, validated by PyPrivacyCore in CI. `TODO` values (controller, contacts) are for each deployment to fill in; `pyprivacycore validate --deployment` fails until they are. StatGuardian checks that every declared system is reachable by PyDSR and that a dataset's columns match its declared data categories.
+- **Declarations:** PyTagShield, PyCustomerHub, Squid-CRM, Voxora, PyReverseETL and ClusterAudienceKit each ship `privacy/processing.yaml`, validated by PyPrivacyCore in CI. `TODO` values (controller, contacts) are for each deployment to fill in; `pyprivacycore validate --deployment` fails until they are. StatGuardian checks that every declared system is reachable by PyDSR and that a dataset's columns match its declared data categories.
 - **Restrictions and objections:** PyDSR 0.3 records Art. 18 restrictions and Art. 21 objections in its registry.
   - PyReverseETL (`--restriction-policy`) and ClusterAudienceKit (`consented_members(restrictions=...)`) leave those people out of activation.
-  - Squid excludes them from audience exports.
+  - Squid-CRM excludes them from audience exports.
   - PyCustomerHub blocks them at its consent gate, and Voxora stops dialling them.
 - **Retention:** each storing repository ships `privacy/retention-targets*.yaml`.
   - `pyprivacycore retention-plan` turns the deployment's retention policy into cutoffs.
-  - The repository applies them: `python -m voxora.retention`, `pyreverseetl retention`, `squid-server retention`, `api retention` in PyCustomerHub.
+  - The repository applies them: `python -m voxora.retention`, `pyreverseetl retention`, `squid-crm-server retention`, `api retention` in PyCustomerHub.
   - Each run logs counts only. The periods are the deployment's decision.
-- **Operations:** Voxora, PyReverseETL, PyCustomerHub and Squid share one set of commands:
+- **Operations:** Voxora, PyReverseETL, PyCustomerHub and Squid-CRM share one set of commands:
   - `backup` / `restore`: AES-256-GCM, one format across the four. A restore re-applies erasures made after the backup was taken.
   - `config-export` / `config-import`: YAML with credentials redacted.
   - `privacy-check`: counts only.
@@ -174,21 +174,21 @@ PyDSR records the request and tracks the one-month deadline, then sends each sys
 
 **Run the team locally.** Start each service from its own README (PyCustomerHub needs
 Postgres and Redpanda), then point the senders at the receivers: PyTagManager's
-PyTagShield URL, a `pycustomerhub` destination in PyTagShield's YAML, a Squid webhook to
+PyTagShield URL, a `pycustomerhub` destination in PyTagShield's YAML, a Squid-CRM webhook to
 PCH's `/v1/squid`, and PyReverseETL's `--statguardian-url`. Each README's integration
 section shows the exact config.
 
 **Known gaps in the hand-offs**
 
-- ClusterAudienceKit and PyTagManager publish Squid custom-object write plans, but no repo
+- ClusterAudienceKit and PyTagManager publish Squid-CRM custom-object write plans, but no repo
   executes them yet. Squid's `/rest/{object}/upsert` now matches records on `isUnique`
   fields, so a plan keyed on such a field can be re-sent without duplicates.
-- PyReverseETL updates existing Squid people and companies only with `update_existing`
+- PyReverseETL updates existing Squid-CRM people and companies only with `update_existing`
   (3.6.2+, Squid-CRM `main`); the default stays create-only, where a changed record fails
   with a `409`.
-- Voxora checks `consent.v1` records posted to its own API. Contacts synced from Squid
-  carry no consent, because Squid has no consent API, so they stay `unknown` until the CMP
-  posts a record. Call outcomes are written back to Squid as notes on the person.
+- Voxora checks `consent.v1` records posted to its own API. Contacts synced from Squid-CRM
+  carry no consent, because Squid-CRM has no consent API, so they stay `unknown` until the CMP
+  posts a record. Call outcomes are written back to Squid-CRM as notes on the person.
 - ClusterAudienceKit stores no personal data, so it has no DSR endpoint: segment
   outputs must be erased wherever a deployment keeps them.
 - Erasure does not reach Kafka topic retention, object storage, or existing backups. Restores
