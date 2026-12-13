@@ -58,7 +58,8 @@ ClusterAudienceKit and stop there.
 |---|---|---|
 | [PyTagManager](https://github.com/Mullassery/PyTagManager#use-cases) | Tag QA: GTM container analysis, runtime tag diagnosis, consent audit, a canonical `event.v1` with a UUID `event_id` | Consent decisions, event delivery |
 | [PyTagShield](https://github.com/Mullassery/PyTagShield) | Server-side collection: consent enforcement per event, pseudonymization and minimization, routing to GA4, Meta CAPI, PostHog, sGTM, webhooks and PyCustomerHub | Profiles, identity |
-| [PyCustomerHub](https://github.com/Mullassery/PyCustomerHub#who-its-for--use-cases) | CDP: identity resolution, profiles, real-time audiences, consent-gated activation, journeys; Web/iOS/Android/JS/Python SDKs ([PyPI](https://pypi.org/project/pycustomerhub/)) | Device testing, CRM records |
+| [PyCustomerHub](https://github.com/Mullassery/PyCustomerHub#who-its-for--use-cases) | CDP: identity resolution, profiles, real-time audiences, consent-gated activation; Web/iOS/Android/JS/Python SDKs ([PyPI](https://pypi.org/project/pycustomerhub/)) | Device testing, CRM records, journeys (PyOutreach runs them) |
+| [PyOutreach](https://github.com/Mullassery/PyOutreach) | Journey orchestration on Postgres alone: triggers, waits, branches, webhook steps, Email Studio, and email/push/SMS/WhatsApp sends with consent checked just before each one; one Rust binary plus a typed Python client (`pip install git+https://github.com/Mullassery/PyOutreach` until the PyPI release). Alpha | Profiles and consent decisions when PyCustomerHub is connected (it reads them, never copies) |
 | [ClusterAudienceKit](https://github.com/Mullassery/ClusterAudienceKit#who-its-for) | Segmentation: RFM, clustering, churn/CLV, and warehouse SQL that matches its own classifier row for row | Delivering segments anywhere |
 | [StatGuardian](https://github.com/Mullassery/StatGuardian#who-its-for--use-cases) | Data contracts: `.sg` rules and an HTTP `/validate` gate | Moving data |
 | [PyReverseETL](https://github.com/Mullassery/PyReverseETL#who-its-for) | Activation: warehouse tables to Squid-CRM, Salesforce, HubSpot, Marketo, webhooks, with idempotency keys, dead letters and lineage | Building audiences |
@@ -85,6 +86,11 @@ flowchart LR
   PRX -- "people / companies<br/>Idempotency-Key" --> SQ
   SQ -- "contacts" --> VX[Voxora-Studio]
   OP[OmniPilot] -. "drives the app; checks<br/>the profile in PCH" .-> PCH
+  PCH -- "profiles, audiences,<br/>consent decisions" --> PO[PyOutreach]
+  PRX -- "audience syncs /<br/>journey address" --> PO
+  PTS -- "webhook destination<br/>/v1/sources/pytagshield" --> PO
+  SQ -. "signed webhooks<br/>(only without PCH)" .-> PO
+  OP -. "checks pushes arrive<br/>and taps are reported" .-> PO
 ```
 
 | Hand-off | Contract | What makes it safe to retry |
@@ -98,6 +104,11 @@ flowchart LR
 | PyReverseETL → Squid-CRM | `/rest/people`, `/rest/companies` creates | A stable `Idempotency-Key` per source record |
 | Squid-CRM → Voxora | Contact sync through Voxora's Squid-CRM adapter | Consent and suppression stay in Voxora |
 | OmniPilot → PyCustomerHub | [`verify-journey-reached-cdp.ts`](https://github.com/Mullassery/OmniPilot/tree/main/packages/omnipilot-client-js/examples) runs a journey on a device, then reads the test user's profile events | Client-generated UUID task ids |
+| PyCustomerHub → PyOutreach | Signed webhooks to `/v1/webhooks/pycustomerhub` (`x-pch-signature`, HMAC over delivery id, timestamp and body): `event.resolved`, `audience.entered` / `exited`, `profile.merged`, `profile.erased` | An event's id is kept even after its data is archived, so a repeat delivery is recognised and ignored |
+| PyOutreach → PyCustomerHub | `GET /profiles/{id}` when a step needs the profile (never stored); `POST /consent/decisions` before every message | If PCH does not answer, the message is held and retried, never sent on a guess |
+| PyReverseETL → PyOutreach | Webhook activation reading PCH's `pyoutreach_audience_changes` view, to `/v1/sources/pyreverseetl/audience-changes` (`?seed=true` for the first load) | Rows carry only membership (`entered` / `exited` + `created_at`; other columns are dropped), and PyOutreach checks each against the last change it recorded for that profile and audience: a repeat is ignored, an older row is stale and dropped, and only a newer row that flips membership starts or exits a journey. The idempotency store just saves resending |
+| PyTagShield → PyOutreach | Webhook destination to `/v1/sources/pytagshield?identity=visitor` (analytics only) or `identity=customer` (events also reach journeys) | The UUID `event_id`; a repeat of the same id does nothing |
+| Squid-CRM → PyOutreach | Without PCH only: Squid-CRM envelope v1 webhooks to `/v1/webhooks/squid-crm`, HMAC `x-squid-crm-signature` | Each change is dated: an older one never overwrites a newer one, and a repeat does nothing |
 
 The same correlation id travels PyTagManager → PyTagShield → PyCustomerHub
 (`x-correlation-id` and `context.correlation_id`), so one interaction can be traced across
@@ -108,7 +119,8 @@ the hops.
 | Where | When it checks | How |
 |---|---|---|
 | PyTagShield | Each event, and again before each delivery attempt | Consent sent with the event can only narrow the stored record, never widen it. |
-| PyCustomerHub | Each activation and each journey send | The most restrictive record among a profile's merged CMP subjects wins. |
+| PyCustomerHub | Each activation | The most restrictive record among a profile's merged CMP subjects wins. |
+| PyOutreach | Just before each send, under the customer's lock | Restrictions, consent records, topic choices, contact limits and quiet hours; a withdrawal stops a message already being prepared. |
 | PyReverseETL | Each record, immediately before export and on every replay | A suppressed record goes to the dead-letter queue with its reason. |
 | Voxora | Before each dial | Telephony rules such as DND and calling windows stay separate. |
 | PyTagManager | Audit only | Reports tags that fired against the record. |
