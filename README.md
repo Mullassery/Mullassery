@@ -215,6 +215,14 @@ section shows the exact config.
 
 ### Data Pipeline Reliability & Quality
 
+Sixteen tools that check a data pipeline from its code to its data, each owning one job, so
+no two answer the same question ([who owns what](https://github.com/Mullassery/PyTaskWireCheck/blob/main/docs/family/ownership.md)). They hand findings to each other
+as PAIF 1.0 files in one shared inbox (`PAIF_OUTPUT_DIR`), so they can run in any order:
+`pytaskwirecheck assure collect` merges the inbox into one report and one pass/fail gate,
+ranked by severity and then by how far each failure reaches (from PyBlastRadius). Every tool
+answers `<tool> family`: which of the others are installed, which pipeline phases nothing
+installed covers, and each tool's newest report in the inbox.
+
 | Repo | What it does |
 |---|---|
 | [PyAirflowTester](https://github.com/Mullassery/PyAirflowTester#who-its-for--use-cases) | Static analysis for Airflow DAGs, dbt manifests, and `airflow.cfg` (33 rules) with a unified dependency graph, blast-radius/risk scoring, SARIF/JSON/HTML output, an optional dashboard, and OpenLineage runtime ingestion. |
@@ -231,7 +239,8 @@ section shows the exact config.
 | [PyWeatherEnriched](https://github.com/Mullassery/PyWeatherEnriched#who-its-for) | Geocodes a location and fetches real observed historical weather, then engineers climate features (degree-days, rolling stats, anomaly z-scores, offline normals), with backfill, two-tier caching, OSM reverse geocoding, and urban-heat estimates. [PyPI](https://pypi.org/project/pyweatherenriched/) (Python 3.10+). |
 | [PyBlastRadius](https://github.com/Mullassery/PyBlastRadius) | Dependency-graph blast-radius analysis, criticality scoring, and failure-cascade simulation, with real parsers for Terraform, Kubernetes manifests, OTLP traces, and Airflow DAG files, plus a CLI, REST API, and Graphviz export. Discovery through a running Airflow's API is not built. |
 | [CodeAtlas](https://github.com/Mullassery/CodeAtlas) | Rust-native architecture maps for codebases — deterministic tree-sitter analysis across Python, Rust, Go, JS/TS, Java, PHP, and C#, component grouping, call-graph queries, PR architecture diffs, incremental caching, and Markdown/Mermaid/HTML/MDX/RST output. Optional LLM naming/descriptions. |
-| [PyPerfGuard](https://github.com/Mullassery/PyPerfGuard) | Native benchmark runner and performance-regression guard (Rust): measures wall-clock and resource usage, compares against baselines and Git revisions, reports outliers, tracks local history, integrates with GitHub Actions, and enforces configurable regression policies in any CI — no hosted service. PyPI release workflow added (`pyperfguard`). |
+| [PyPerfGuard](https://github.com/Mullassery/PyPerfGuard) | Native benchmark runner and performance-regression guard (Rust): measures wall-clock and resource usage, compares against baselines and Git revisions, reports outliers, tracks local history, integrates with GitHub Actions, and enforces configurable regression policies in any CI — no hosted service. [PyPI](https://pypi.org/project/pyperfguard/): `pip install pyperfguard` installs the binary as a Python package. |
+| [PyReverseETL](https://github.com/Mullassery/PyReverseETL#who-its-for) | Activation, the family's last step: syncs warehouse tables to Squid-CRM, Salesforce, HubSpot, Marketo and webhooks with idempotency keys, dead letters and lineage, and reports each run as PAIF (`execute --paif`), so a failed or blocked sync shows up in the merged report. Also listed under MarTech above. |
 
 ### LLM & AI Tooling
 
@@ -307,7 +316,7 @@ Installable from PyPI today:
 | `voxora-voice-runtime` | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Simulation-only Rust voice bridge / turn detection (0.1.0, Python 3.9+) |
 | `pyrobostudio-sidecar` | [PyRoboStudio](https://github.com/Mullassery/PyRoboStudio) | Data sidecar for the visualization studio |
 
-`pyperfguard` and `omnipilot` have packaging and release workflows in place but are not yet published. Most packages require Python 3.10+; installing with the system Python 3.9 will fail by design.
+All sixteen Data Pipeline Reliability & Quality tools are on PyPI too: `codeatlas-rs`, `pyairflowtester`, `pydbtguard`, `pybeamguard`, `pyapicheck`, `statguardian`, `pyperfguard`, `pytaskwirecheck`, `pyblastradius`, `pydependencycheck`, `pydeepmesh`, `pynetworkintel`, `pysynthdata`, `pystreamxl`, `pyweatherenriched` and `pyreverseetl`. `omnipilot` (OmniPilot) is published as well. Most packages require Python 3.10+; installing with the system Python 3.9 will fail by design.
 
 [All repositories](https://github.com/Mullassery?tab=repositories) · Legacy combined Homebrew tap: [homebrew-formulas](https://github.com/Mullassery/homebrew-formulas) (superseded by the per-project taps above).
 
