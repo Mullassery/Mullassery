@@ -9,10 +9,10 @@ Georgi Mullassery — MarTech Solutions Architect (Customer Data Platforms, data
 ## Repo families
 
 - **MarTech & CDP tooling** (`PyTagManager`, `ClusterAudienceKit`, `PyReverseETL`) — the flagship group: tag/analytics implementation (crawls a site, builds a semantic DOM graph, exports configs to GTM/GA4/Segment/etc.), audience intelligence (RFM, clustering, CLV, churn), and quality-validated reverse ETL/data activation.
-- **Data pipeline reliability** (`PyAirflowTester`, `StatGuardian`, `PyBeamGuard`, `PyDependencyCheck`, and others) — dependency intelligence and data-quality validation for the Airflow/dbt/Beam pipelines that feed customer data platforms.
+- **Data pipeline reliability** (`PyAirflowTester`, `StatGuardian`, `PyBeamGuard`, `PyDependencyCheck`, `PyAPICheck`, and others) — dependency intelligence and data-quality validation for the Airflow/dbt/Beam pipelines that feed customer data platforms.
 - **SHER OS** (`SHER-KERNEL`, `SHER-Graphics`, `SHER-Display`, `SHER-INPUT`, `SHER-Aurora`) — a multi-repo, from-scratch Rust operating system built outside the MarTech day job: AI-native kernel, software/Vulkan GPU stack, compositor, input subsystem, GNOME-style design system. Repos are interdependent; each subsystem mirrors facts from the ones it depends on rather than instantiating another subsystem's driver directly. Treat cross-repo consistency in this family as load-bearing — a change in one often implies a corresponding update in another.
 - **TinyBridge** — macOS-native Linux VM runtime on Apple's Virtualization.framework (Rust → C ABI → Swift). macOS backend is real and working; Windows/Linux backends are unimplemented scaffolding — don't assume they work.
-- **Other Py\* tools** (`PyRoboFrames`, `PyTerrainMap`, `PyAPICheck`, LLM/RAG tooling, and others) — focused, single-purpose Python/Rust tools, several published to PyPI via `maturin`.
+- **Other Py\* tools** (`PyRoboFrames`, `PyTerrainMap`, LLM/RAG tooling, and others) — focused, single-purpose Python/Rust tools, several published to PyPI via `maturin`.
 
 ## Conventions across repos
 
