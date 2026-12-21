@@ -5,325 +5,200 @@
 # Georgi Mullassery
 
 **MarTech Solutions Architect** · Customer Data Platforms · Data Engineering · AI Engineering
-Bengaluru, India
+
+*Designing enterprise customer data platforms, intelligent marketing ecosystems and reliable engineering infrastructure.*
+
+📍 Bengaluru, India
 
 [![Email](https://img.shields.io/badge/Email-mullassery@gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:mullassery@gmail.com)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-georgi--mullassery-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/georgi-mullassery/)
 [![GitHub](https://img.shields.io/badge/GitHub-Mullassery-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Mullassery)
 [![Product Hunt](https://img.shields.io/badge/Product%20Hunt-georgi__mullassery-DA552F?style=flat-square&logo=producthunt&logoColor=white)](https://www.producthunt.com/@georgi_mullassery/forums)
 
-I build open-source tools for the parts of the customer-data stack that break quietly: tags that stop firing, consent that does not actually block, CRM data that drifts, and scripts that tax every page.
+**MarTech & CDP** · **Data Engineering** · **AI Engineering** · **Systems Software**
 
-[Start here](#start-here) · [Open source](#open-source-by-category) · [Technologies](#technologies-i-work-with) · [Contact](#contact)
+I architect and build enterprise customer-data ecosystems, marketing technology platforms and engineering tools that solve real-world data, automation and infrastructure problems.
 
-## Start here
+My professional focus is Customer Data Platforms (CDPs), Customer 360, identity resolution, real-time data activation, marketing automation and enterprise MarTech architecture. Alongside that work, I build open-source tools for data pipeline reliability, AI infrastructure, privacy engineering, developer tooling and systems software.
 
-| Project | What it does |
+I build software that is testable, observable, modular and genuinely useful.
+
+[Expertise](#areas-of-expertise) · [MarTech & CDP](#1-martech--customer-data-platforms) · [Data Engineering](#2-data-engineering--pipeline-reliability) · [AI Engineering](#3-ai-engineering--llm-infrastructure) · [Systems](#4-systems-engineering--developer-infrastructure) · [Robotics](#5-robotics--simulation) · [Stack](#technology-stack) · [Contact](#connect)
+
+## Areas of expertise
+
+| Domain | Focus |
 |---|---|
-| **[PyTagManager](https://github.com/Mullassery/PyTagManager)** | Debug why GTM tags do not fire. Inspects containers, correlates runtime DOM → dataLayer → GTM → network in a real browser, audits consent and script performance, and generates reviewable fixes. [PyPI](https://pypi.org/project/pytagmanager/) |
-| **[QuillSift](https://github.com/Mullassery/QuillSift)** | Rust-native, self-hosted scraping engine: SSRF-guarded fetching, deterministic HTML → Markdown/text/JSON, and schema-validated LLM extraction (OpenAI-compatible + Ollama). [PyPI](https://pypi.org/project/quillsift/) |
-| **[PyTagShield](https://github.com/Mullassery/PyTagShield)** | Consent-aware, privacy-minimizing event pipeline with a Rust core and Python API. Validate, pseudonymize, minimize, and route events to GA4, Meta CAPI, PostHog, sGTM, or webhooks. [PyPI](https://pypi.org/project/pytagshield/) |
-| **[Squid-CRM](https://github.com/Mullassery/Squid-CRM)** | Self-hostable CRM backend, API-compatible with Twenty. Rust + Axum + PostgreSQL + GraphQL/REST, multi-tenant, RBAC, custom objects, webhooks. Alpha. |
+| **MarTech & Customer Data Platforms** | CDP, Customer 360, identity resolution, audience segmentation, journey orchestration and real-time activation |
+| **Marketing Data Infrastructure** | Tag management, event collection, server-side tracking, consent enforcement and marketing analytics |
+| **Data Engineering** | ETL/ELT, data pipelines, orchestration, data contracts, quality and lineage |
+| **AI Engineering** | LLM infrastructure, RAG, agent orchestration, inference management and MCP |
+| **Privacy & Security Engineering** | Consent governance, data minimization, data-subject requests, retention and API security |
+| **Systems Engineering** | Rust, distributed systems, virtualization, developer infrastructure and robotics |
 
-Also worth a look: **[OmniPilot](https://github.com/Mullassery/OmniPilot)** — verification-first mobile automation with evidence-backed results and an MCP server (Rust engine and iOS verified; the Android ADB/UIAutomator adapter is in progress) · **[TinyBridge](https://github.com/Mullassery/TinyBridge)** — a macOS-native Linux VM runtime that boots a real Ubuntu guest on Apple's Virtualization.framework · **[PyStreamXL](https://github.com/Mullassery/PyStreamXL)** — constant-memory Excel streaming with a Rust core.
+## 1. MarTech & Customer Data Platforms
 
-## What I'm focused on
+*My primary professional specialization.*
 
-- **Measurement you can verify.** Tags, dataLayer contracts, consent, and the gap between "the tag fired" and "the event arrived correctly."
-- **Customer data that stays usable.** Identity, segmentation, reverse ETL, and the pipeline reliability that CDPs depend on.
-- **Local-first tooling.** Diagnostics that run on your machine, with honest confidence labels instead of fabricated certainty.
-
-## About me
-
-Solutions Architect with more than a decade of experience across IBM, Wipro, IPG Mediabrands, and others, designing and delivering enterprise-scale customer data, marketing technology, analytics, and AI-enabled solutions. Expertise in Customer Data Platforms (Adobe RT-CDP, Braze, mParticle, Segment CDP), event-driven architectures, cloud data platforms, customer journey orchestration, identity resolution, real-time activation, and data engineering on Google Cloud and Azure.
-
-Outside of MarTech, I build systems-level software in Rust for fun, including a from-scratch AI-native OS kernel (the SHER OS family).
-
-- **Background:** MBA, Jansons School of Business · B.Com, Mar Ivanios College
-- **Exploring:** agentic AI for MarTech workflows, RAG architectures, and MCP-based agent tooling
-
-## Open source, by category
-
-Every project links straight to its **Use Cases** section where one exists — the fastest way to see whether it solves a problem you actually have. Status is stated plainly: if something is early-stage or has known gaps, the README says so.
-
-> **Not sure which project you need?** Several tools share deliberately similar names — the `Py*Guard`, `Py*Check`, `Py*Hound`, and `Py*Mesh` families. Each of those repos opens with a short **"Which project do I need?"** table that maps common problems to the right tool.
-
-### MarTech & Customer Data
-
-Each repo does one job, works on its own, and hands off to the next over a public,
-versioned contract. Nothing is shared in-process: if you only need segmentation, install
-ClusterAudienceKit and stop there.
-
-| Repo | Owns | Does not own |
-|---|---|---|
-| [PyTagManager](https://github.com/Mullassery/PyTagManager#use-cases) | Tag QA: GTM container analysis, runtime tag diagnosis, consent audit, a canonical `event.v1` with a UUID `event_id` | Consent decisions, event delivery |
-| [PyTagShield](https://github.com/Mullassery/PyTagShield) | Server-side collection: consent enforcement per event, pseudonymization and minimization, routing to GA4, Meta CAPI, PostHog, sGTM, webhooks and PyCustomerHub | Profiles, identity |
-| [PyCustomerHub](https://github.com/Mullassery/PyCustomerHub#who-its-for--use-cases) | CDP: identity resolution, profiles, real-time audiences, consent-gated activation; Web/iOS/Android/JS/Python SDKs ([PyPI](https://pypi.org/project/pycustomerhub/)) | Device testing, CRM records, journeys (PyOutreach runs them) |
-| [PyOutreach](https://github.com/Mullassery/PyOutreach) | Journey orchestration on Postgres alone: triggers, waits, branches, webhook steps, Email Studio, and email/push/SMS/WhatsApp sends with consent checked just before each one; one Rust binary plus a typed Python client ([PyPI](https://pypi.org/project/pyoutreach/)). Alpha | Profiles and consent decisions when PyCustomerHub is connected (it reads them, never copies) |
-| [ClusterAudienceKit](https://github.com/Mullassery/ClusterAudienceKit#who-its-for) | Segmentation: RFM, clustering, churn/CLV, and warehouse SQL that matches its own classifier row for row | Delivering segments anywhere |
-| [StatGuardian](https://github.com/Mullassery/StatGuardian#who-its-for--use-cases) | Data contracts: `.sg` rules and an HTTP `/validate` gate | Moving data |
-| [PyReverseETL](https://github.com/Mullassery/PyReverseETL#who-its-for) | Activation: warehouse tables to Squid-CRM, Salesforce, HubSpot, Marketo, webhooks, with idempotency keys, dead letters and lineage | Building audiences |
-| [Squid-CRM](https://github.com/Mullassery/Squid-CRM) | System of record: people, companies, custom objects, signed webhooks ([PyPI](https://pypi.org/project/squid-crm/)) | Consent decisions |
-| [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Consented outbound voice campaigns: suppression, calling windows, retries, audit trail ([PyPI](https://pypi.org/project/voxora-orchestrator/)) | Consent decisions, CRM records (it writes call outcomes back as notes) |
-| [OmniPilot](https://github.com/Mullassery/OmniPilot) | Mobile/web journey execution and on-screen verification; Python and JS/TS (`@omnipilot/client`) task clients | Reading analytics or CDP data |
-| [PyConsent](https://github.com/Mullassery/PyConsent) | The shared `consent.v1` record and `evaluate()` (ALLOW / RESTRICT / DENY / UNKNOWN / REQUIRE_REVALIDATION), with conformance vectors that the Rust ports in PyTagShield, PyCustomerHub and PyReverseETL also pass ([PyPI](https://pypi.org/project/pyconsent/)) | Collecting consent; your CMP does that |
-| [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) | Processing declarations, i.e. records of processing activities (RoPA): legal basis, classification, retention decisions, DPIA screening, transfer and processor registers ([PyPI](https://pypi.org/project/pyprivacycore/)) | Deciding lawfulness |
-| [PyDSR](https://github.com/Mullassery/PyDSR) | Data-subject requests: the `dsr.v1` contract with deadlines, signed per-system tasks, hash-chained evidence, the erasure registry ([PyPI](https://pypi.org/project/pydsr/)) | Each system's own data; systems act on it themselves |
-| [QuillSift](https://github.com/Mullassery/QuillSift) + [MudFish](https://github.com/Mullassery/MudFish#who-its-for--use-cases) | Content extraction (QuillSift) and crawling (MudFish) for enrichment and content audits | Tag audits |
-
-#### How they work as a team
+An interconnected ecosystem of open-source tools covering the customer-data lifecycle — from data collection and consent enforcement to identity resolution, audience management, customer engagement and activation. Each repo does one job, works on its own, and hands off to the next over a public, versioned contract.
 
 ```mermaid
 flowchart LR
-  PTM[PyTagManager] -- "POST /api/v1/event<br/>event_id + x-correlation-id" --> PTS[PyTagShield]
-  PTS -- "pycustomerhub destination<br/>/v1/track, messageId = event_id" --> PCH[PyCustomerHub]
-  SQ[Squid-CRM] -- "signed webhooks<br/>/v1/squid" --> PCH
-  PCH -- "audience staging table<br/>+ execute-activation" --> PRX[PyReverseETL]
-  CAK[ClusterAudienceKit] -- "export_segment_sql view" --> WH[(Warehouse)]
-  QS[QuillSift / MudFish] -- "extracted fields" --> WH
-  WH --> PRX
-  SG[StatGuardian] -. "/validate gate (strict)" .-> PRX
-  PRX -- "people / companies<br/>Idempotency-Key" --> SQ
-  SQ -- "contacts" --> VX[Voxora-Studio]
-  OP[OmniPilot] -. "drives the app; checks<br/>the profile in PCH" .-> PCH
-  PCH -- "profiles, audiences,<br/>consent decisions" --> PO[PyOutreach]
-  PRX -- "audience syncs /<br/>journey address" --> PO
-  PTS -- "webhook destination<br/>/v1/sources/pytagshield" --> PO
-  SQ -. "signed webhooks<br/>(only without PCH)" .-> PO
-  OP -. "checks pushes arrive<br/>and taps are reported" .-> PO
+  subgraph COLLECT["Collect & measure"]
+    PTM[PyTagManager]
+    PTS[PyTagShield]
+  end
+  subgraph UNIFY["Unify & segment"]
+    PCH[PyCustomerHub<br/>CDP]
+    CAK[ClusterAudienceKit]
+  end
+  subgraph ACTIVATE["Activate & engage"]
+    PRX[PyReverseETL]
+    PO[PyOutreach]
+    SQ[Squid-CRM]
+    VX[Voxora Studio]
+  end
+  subgraph GOVERN["Consent & privacy"]
+    PC[PyConsent]
+    PPC[PyPrivacyCore]
+    DSR[PyDSR]
+  end
+  PTM --> PTS --> PCH
+  CAK --> PRX
+  PCH --> PRX --> SQ
+  PCH --> PO
+  SQ --> VX
+  GOVERN -. "consent.v1 · dsr-task.v1" .-> UNIFY
+  GOVERN -. "checked before every send" .-> ACTIVATE
 ```
 
-| Hand-off | Contract | What makes it safe to retry |
-|---|---|---|
-| PyTagManager → PyTagShield | `POST /api/v1/event`; the response `status` is `accepted`, `partially_accepted`, `backpressure`, `rejected` or `unrouted` | The UUID `event_id` is kept by PyTagShield as its own id |
-| PyTagShield → PyCustomerHub | `type: pycustomerhub` destination, a Segment-shaped `track` with the PCH write key | `messageId` = `event_id`; PCH uses it as the event id |
-| Squid-CRM → PyCustomerHub | Squid-CRM envelope v1 webhooks to `/v1/squid`, HMAC `x-squid-signature` | Squid's durable delivery log and replay |
-| ClusterAudienceKit → warehouse | `export_segment_sql("Champions", "postgresql", "rfm_scores")` | Pure SQL, same rule as `calculate_rfm` |
-| PyCustomerHub → PyReverseETL | `POST /audiences/{id}/activate-via-reverse-etl` stages consented profiles, then runs `pyreverseetl execute-activation` | Consent is checked per profile before staging |
-| StatGuardian → PyReverseETL | `execute-activation --statguardian-url`; any `error` or `blocking` violation stops the sync | Fails closed on network errors |
-| PyReverseETL → Squid-CRM | `/rest/people`, `/rest/companies` creates | A stable `Idempotency-Key` per source record |
-| Squid-CRM → Voxora | Contact sync through Voxora's Squid-CRM adapter | Consent and suppression stay in Voxora |
-| OmniPilot → PyCustomerHub | [`verify-journey-reached-cdp.ts`](https://github.com/Mullassery/OmniPilot/tree/main/packages/omnipilot-client-js/examples) runs a journey on a device, then reads the test user's profile events | Client-generated UUID task ids |
-| PyCustomerHub → PyOutreach | Signed webhooks to `/v1/webhooks/pycustomerhub` (`x-pch-signature`, HMAC over delivery id, timestamp and body): `event.resolved`, `audience.entered` / `exited`, `profile.merged`, `profile.erased` | An event's id is kept even after its data is archived, so a repeat delivery is recognised and ignored |
-| PyOutreach → PyCustomerHub | `GET /profiles/{id}` when a step needs the profile (never stored); `POST /consent/decisions` before every message | If PCH does not answer, the message is held and retried, never sent on a guess |
-| PyReverseETL → PyOutreach | Webhook activation reading PCH's `pyoutreach_audience_changes` view, to `/v1/sources/pyreverseetl/audience-changes` (`?seed=true` for the first load) | Rows carry only membership (`entered` / `exited` + `created_at`; other columns are dropped), and PyOutreach checks each against the last change it recorded for that profile and audience: a repeat is ignored, an older row is stale and dropped, and only a newer row that flips membership starts or exits a journey. The idempotency store just saves resending |
-| PyTagShield → PyOutreach | Webhook destination to `/v1/sources/pytagshield?identity=visitor` (analytics only) or `identity=customer` (events also reach journeys) | The UUID `event_id`; a repeat of the same id does nothing |
-| Squid-CRM → PyOutreach | Without PCH only: Squid-CRM envelope v1 webhooks to `/v1/webhooks/squid-crm`, HMAC `x-squid-crm-signature` | Each change is dated: an older one never overwrites a newer one, and a repeat does nothing |
+**Full architecture:** ownership boundaries, every hand-off contract, where consent is enforced, and the data-subject request flow are documented in **[docs/MARTECH_ECOSYSTEM.md](docs/MARTECH_ECOSYSTEM.md)**.
 
-The same correlation id travels PyTagManager → PyTagShield → PyCustomerHub
-(`x-correlation-id` and `context.correlation_id`), so one interaction can be traced across
-the hops.
+### Customer data platform & marketing infrastructure
 
-**Who decides consent.** Your CMP does. It sends `consent.v1` records, and each system that acts on data re-checks the purpose and the vendor at the moment it acts. Unknown consent is never permission. A withdrawal or an older revision cannot be overridden by a stale copy.
-
-| Where | When it checks | How |
-|---|---|---|
-| PyTagShield | Each event, and again before each delivery attempt | Consent sent with the event can only narrow the stored record, never widen it. |
-| PyCustomerHub | Each activation | The most restrictive record among a profile's merged CMP subjects wins. |
-| PyOutreach | Just before each send, under the customer's lock | Restrictions, consent records, topic choices, contact limits and quiet hours; a withdrawal stops a message already being prepared. |
-| PyReverseETL | Each record, immediately before export and on every replay | A suppressed record goes to the dead-letter queue with its reason. |
-| Voxora | Before each dial | Telephony rules such as DND and calling windows stay separate. |
-| PyTagManager | Audit only | Reports tags that fired against the record. |
-| OmniPilot | Test only | Consent-journey scenarios (accept all, reject all, analytics only, withdraw advertising) tap through the banner on a device, then check PyTagShield's delivery log: a denied purpose must reach none of its destinations. |
-
-Squid-CRM stores records, never consent decisions. ClusterAudienceKit segments; PyCustomerHub audiences are what get activated. ClusterAudienceKit marks each segment `analytical` or `activation`: only activation segments carry a purpose, filter members through `consent.v1`, and go into Squid-CRM write plans.
-
-#### Data-subject requests and erasure
-
-```mermaid
-flowchart LR
-  DSR[PyDSR] -- "dsr-task.v1, signed" --> PCH[PyCustomerHub]
-  DSR -- "dsr-task.v1, signed" --> SQ[Squid-CRM]
-  DSR -- "dsr-task.v1, signed" --> VOX[Voxora]
-  DSR -- "tombstones" --> REG[(erasure registry)]
-  REG -. "--erasure-policy" .-> PRX[PyReverseETL]
-  REG -. "checked at collection" .-> PTS[PyTagShield]
-  PPC[PyPrivacyCore declarations] -. "which systems" .-> DSR
-  SG[StatGuardian] -. "privacy dsr-coverage" .-> PPC
-```
-
-PyDSR records the request and tracks the one-month deadline, then sends each system a signed task.
-
-- **Systems act on their own data:**
-  - PyCustomerHub, Squid-CRM and Voxora each export, correct, erase or restrict their own data and answer with an outcome.
-  - Voxora answers `pending` while call recordings still sit with the telephony provider, and lists them for deletion there.
-  - An Art. 17(3) exception must name its ground.
-- **Erased people stay erased:**
-  - PyDSR writes keyed tombstones before it sends any task.
-  - PyReverseETL drops tombstoned people before export, never dead-letters them, and purges old dead-letter rows.
-  - PyCustomerHub's worker drops events that carry erased identities.
-  - Squid-CRM and Voxora refuse to re-create an erased email or phone.
-  - PyTagShield suppresses events whose identifiers match the registry, at collection and again before delivery.
-
-  So a warehouse refresh, a replay or an old dead-letter queue cannot bring the person back.
-- **Evidence:** PyDSR's evidence log is hash-chained and holds no identifiers.
-- **Declarations:** PyTagShield, PyCustomerHub, Squid-CRM, Voxora, PyReverseETL and ClusterAudienceKit each ship `privacy/processing.yaml`, validated by PyPrivacyCore in CI. `TODO` values (controller, contacts) are for each deployment to fill in; `pyprivacycore validate --deployment` fails until they are. StatGuardian checks that every declared system is reachable by PyDSR and that a dataset's columns match its declared data categories.
-- **Restrictions and objections:** PyDSR 0.3 records Art. 18 restrictions and Art. 21 objections in its registry.
-  - PyReverseETL (`--restriction-policy`) and ClusterAudienceKit (`consented_members(restrictions=...)`) leave those people out of activation.
-  - Squid-CRM excludes them from audience exports.
-  - PyCustomerHub blocks them at its consent gate, and Voxora stops dialling them.
-- **Retention:** each storing repository ships `privacy/retention-targets*.yaml`.
-  - `pyprivacycore retention-plan` turns the deployment's retention policy into cutoffs.
-  - The repository applies them: `python -m voxora.retention`, `pyreverseetl retention`, `squid-crm-server retention`, `api retention` in PyCustomerHub.
-  - Each run logs counts only. The periods are the deployment's decision.
-- **Operations:** Voxora, PyReverseETL, PyCustomerHub and Squid-CRM share one set of commands:
-  - `backup` / `restore`: AES-256-GCM, one format across the four. A restore re-applies erasures made after the backup was taken.
-  - `config-export` / `config-import`: YAML with credentials redacted.
-  - `privacy-check`: counts only.
-  - `schedule`: runs these, the retention plan and other tools on a YAML schedule.
-- **Breaches:** `pyprivacycore breach` keeps a stack-wide register:
-  - the 72-hour Art. 33 reference point and the controller's decision;
-  - notification drafts for a person to review and send;
-  - a deadline check that a scheduler can run and alert on.
-- **Call recordings:** Voxora queues provider recordings after an erasure or retention run and deletes them at Twilio. Recordings Voxora cannot reach are closed by hand.
-- **Stack report:** `pyprivacycore report <privacy dirs...>` combines every declaration into one document:
-  - the record of processing (RoPA), DPIA screening, processors and transfers;
-  - the retention schedule and data flows;
-  - a list of what each deployment still has to fill in.
-
-  It restates the declarations. It does not establish that any processing is lawful.
-- **Provenance:** MudFish pages and QuillSift output record source URL, fetch time, content SHA-256 and extractor version (plus model and schema hash for LLM output).
-
-**Run the team locally.** Start each service from its own README (PyCustomerHub needs
-Postgres and Redpanda), then point the senders at the receivers: PyTagManager's
-PyTagShield URL, a `pycustomerhub` destination in PyTagShield's YAML, a Squid-CRM webhook to
-PCH's `/v1/squid`, and PyReverseETL's `--statguardian-url`. Each README's integration
-section shows the exact config.
-
-**Known gaps in the hand-offs**
-
-- ClusterAudienceKit and PyTagManager publish Squid-CRM custom-object write plans, but no repo
-  executes them yet. Squid's `/rest/{object}/upsert` now matches records on `isUnique`
-  fields, so a plan keyed on such a field can be re-sent without duplicates.
-- PyReverseETL updates existing Squid-CRM people and companies only with `update_existing`
-  (3.6.2+, Squid-CRM `main`); the default stays create-only, where a changed record fails
-  with a `409`.
-- Voxora checks `consent.v1` records posted to its own API. Contacts synced from Squid-CRM
-  carry no consent, because Squid-CRM has no consent API, so they stay `unknown` until the CMP
-  posts a record. Call outcomes are written back to Squid-CRM as notes on the person.
-- ClusterAudienceKit stores no personal data, so it has no DSR endpoint: segment
-  outputs must be erased wherever a deployment keeps them.
-- Erasure does not reach Kafka topic retention, object storage, or existing backups. Restores
-  re-apply erasures and pruning ages backups out.
-
-### Web data & extraction
-
-| Repo | What it does |
+| Project | Engineering focus |
 |---|---|
-| [QuillSift](https://github.com/Mullassery/QuillSift) | Rust-native, self-hosted scraping: SSRF-guarded fetching, MudFish-backed crawling, deterministic HTML → Markdown/text/JSON, schema-validated LLM extraction, Python bindings, and a CLI. |
-| [MudFish](https://github.com/Mullassery/MudFish#who-its-for--use-cases) | Rust-native async crawler: bounded budgets, post-resolution SSRF protection, robots.txt and per-host politeness, resumable crawls, and opt-in headless-Chrome rendering; Python bindings via PyO3. [PyPI](https://pypi.org/project/mudfish/). |
+| [PyCustomerHub](https://github.com/Mullassery/PyCustomerHub#who-its-for--use-cases) | Self-hosted CDP: identity resolution, customer profiles, real-time audiences and consent-aware activation; Web, iOS, Android, JS and Python SDKs |
+| [PyTagManager](https://github.com/Mullassery/PyTagManager#use-cases) | GTM container analysis, tag debugging, browser-based measurement validation and tracking audits |
+| [PyTagShield](https://github.com/Mullassery/PyTagShield) | Consent-aware event collection, pseudonymization, data minimization and server-side event routing (Rust core) |
+| [PyOutreach](https://github.com/Mullassery/PyOutreach) | Customer journey orchestration: triggers, branching, waits and email/push/SMS/WhatsApp engagement. Alpha |
+| [ClusterAudienceKit](https://github.com/Mullassery/ClusterAudienceKit#who-its-for) | RFM segmentation, clustering, churn prediction, CLV and audience intelligence |
+| [PyReverseETL](https://github.com/Mullassery/PyReverseETL#who-its-for) | Warehouse-to-CRM activation: synchronization, retries, idempotency and lineage |
+| [Squid-CRM](https://github.com/Mullassery/Squid-CRM) | Self-hostable CRM with multi-tenancy, RBAC, custom objects and APIs (Rust). Alpha |
+| [Voxora Studio](https://github.com/Mullassery/Voxora-Studio) | Voice engagement infrastructure: consented campaign orchestration and conversational AI runtime |
+| [OmniPilot](https://github.com/Mullassery/OmniPilot) | Mobile and web automation with evidence-backed journey execution and verification |
 
-### Data Pipeline Reliability & Quality
+### Privacy, consent & governance
 
-Sixteen tools that check a data pipeline from its code to its data, each owning one job, so
-no two answer the same question ([who owns what](https://github.com/Mullassery/PyTaskWireCheck/blob/main/docs/family/ownership.md)). They hand findings to each other
-as PAIF 1.0 files in one shared inbox (`PAIF_OUTPUT_DIR`), so they can run in any order:
-`pytaskwirecheck assure collect` merges the inbox into one report and one pass/fail gate,
-ranked by severity and then by how far each failure reaches (from PyBlastRadius). Every tool
-answers `<tool> family`: which of the others are installed, which pipeline phases nothing
-installed covers, and each tool's newest report in the inbox.
-
-| Repo | What it does |
+| Project | Engineering focus |
 |---|---|
-| [PyAirflowTester](https://github.com/Mullassery/PyAirflowTester#who-its-for--use-cases) | Static analysis for Airflow DAGs, dbt manifests, and `airflow.cfg` (33 rules) with a unified dependency graph, blast-radius/risk scoring, SARIF/JSON/HTML output, an optional dashboard, and OpenLineage runtime ingestion. |
-| [PyAPICheck](https://github.com/Mullassery/PyAPICheck#who-its-for--use-cases) | API security discovery and authorization analysis: OpenAPI linting, Schemathesis active testing, spec drift, observed-vs-declared traffic checks, MCP/agent security graphs, behavioral baselining, Cedar policy generation, SARIF output, and remediation plans. |
-| [StatGuardian](https://github.com/Mullassery/StatGuardian#who-its-for--use-cases) | Runtime data contracts in a declarative `.sg` DSL: schema validation, PSI/KS drift detection, anomaly checks, blocking severity tiers, Pandas/Polars/Delta/Iceberg inputs, and a Rust core. |
-| [PyBeamGuard](https://github.com/Mullassery/PyBeamGuard#who-its-for--use-cases) | Static pre-flight analysis for Apache Beam, Flink, and Spark pipelines: 10 Beam analyzers plus Flink/Spark checks for hot keys, shuffle, state, checkpointing, windowing, join strategy, cost, and reliability, with YAML rules and CI gating. |
-| [PyDBTGuard](https://github.com/Mullassery/PyDBTGuard#who-its-for--use-cases) | Pre-deployment dbt test intelligence from `manifest.json`/`run_results.json`: risk scoring, historical failure prediction, blast-radius mapping, coverage audits, cost estimates, diagnostics, and opt-in local SQLite/DuckDB/Postgres query checks. |
-| [PyDependencyCheck](https://github.com/Mullassery/PyDependencyCheck#who-its-for--use-cases) | Python dependency intelligence: OSV vulnerability scanning, Git provenance (`why`/`trace`), unused-package detection, license compliance, health scoring, CI gating, and signed CycloneDX/SPDX SBOMs. |
-| [PyDeepMesh](https://github.com/Mullassery/PyDeepMesh) | Multi-ecosystem dependency-graph, vulnerability, and attack-surface intelligence (Python, Rust, Node, containers) — manifests, lockfiles, Dockerfiles, Syft image scans, offline/live OSV matching, HTML graphs, SARIF + CycloneDX SBOMs. Static analysis only; never executes your code. |
-| [PyNetworkIntel](https://github.com/Mullassery/PyNetworkIntel#who-its-for--use-cases) | LAN discovery and vulnerability intelligence built on `nmap -sV`: topology graphs (GraphML/d3), NVD CVE checks, optional SSH config capture, change tracking, NetBox export, Nuclei verification, reports/alerts, and an optional AI summary. |
-| [PyTaskWireCheck](https://github.com/Mullassery/PyTaskWireCheck) | Local-first, dependency-aware task orchestration: DAG scheduling with bounded concurrency, content-addressed cache, retries, watch mode, SQLite run history, webhooks, and a CLI/TUI/Python API. No server, no daemon. |
-| [PyStreamXL](https://github.com/Mullassery/PyStreamXL#who-its-for--use-cases) | Streams multi-sheet `.xlsx` files row-by-row in constant memory (Rust-backed), with streaming writes/appends, formula/comment extraction, conditional formatting, formula-cycle validation, and an optional REST server. |
-| [PySynthData](https://github.com/Mullassery/PySynthData#who-its-for--use-cases) | Generates synthetic relational datasets from a schema with referential integrity, constraint enforcement, differential-privacy noise, streaming generation, quality scoring, schema inference, and Parquet/JSON/Pandas export. |
-| [PyWeatherEnriched](https://github.com/Mullassery/PyWeatherEnriched#who-its-for) | Geocodes a location and fetches real observed historical weather, then engineers climate features (degree-days, rolling stats, anomaly z-scores, offline normals), with backfill, two-tier caching, OSM reverse geocoding, and urban-heat estimates. [PyPI](https://pypi.org/project/pyweatherenriched/) (Python 3.10+). |
-| [PyBlastRadius](https://github.com/Mullassery/PyBlastRadius) | Dependency-graph blast-radius analysis, criticality scoring, and failure-cascade simulation, with real parsers for Terraform, Kubernetes manifests, OTLP traces, and Airflow DAG files, plus a CLI, REST API, and Graphviz export. Discovery through a running Airflow's API is not built. |
-| [CodeAtlas](https://github.com/Mullassery/CodeAtlas) | Rust-native architecture maps for codebases — deterministic tree-sitter analysis across Python, Rust, Go, JS/TS, Java, PHP, and C#, component grouping, call-graph queries, PR architecture diffs, incremental caching, and Markdown/Mermaid/HTML/MDX/RST output. Optional LLM naming/descriptions. |
-| [PyPerfGuard](https://github.com/Mullassery/PyPerfGuard) | Native benchmark runner and performance-regression guard (Rust): measures wall-clock and resource usage, compares against baselines and Git revisions, reports outliers, tracks local history, integrates with GitHub Actions, and enforces configurable regression policies in any CI — no hosted service. [PyPI](https://pypi.org/project/pyperfguard/): `pip install pyperfguard` installs the binary as a Python package. |
-| [PyReverseETL](https://github.com/Mullassery/PyReverseETL#who-its-for) | Activation, the family's last step: syncs warehouse tables to Squid-CRM, Salesforce, HubSpot, Marketo and webhooks with idempotency keys, dead letters and lineage, and reports each run as PAIF (`execute --paif`), so a failed or blocked sync shows up in the merged report. Also listed under MarTech above. |
+| [PyConsent](https://github.com/Mullassery/PyConsent) | Shared `consent.v1` contract and purpose-based consent evaluation |
+| [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) | Privacy governance: processing records, retention, DPIA screening and compliance declarations |
+| [PyDSR](https://github.com/Mullassery/PyDSR) | Data-subject request orchestration, erasure workflows and evidence tracking |
 
-### LLM & AI Tooling
+### Web data & content intelligence
 
-| Repo | What it does |
+| Project | Engineering focus |
 |---|---|
-| [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc#who-its-for--use-cases) | Token counting and cost estimation across OpenAI, Anthropic, Google, Cohere, Azure, HuggingFace, Ollama, and custom endpoints — with streaming/incremental counts, pricing overrides and drift warnings, and an optional MCP server. |
-| [PyInferenceManager](https://github.com/Mullassery/PyInferenceManager#who-its-for) | Multi-provider inference orchestrator (Anthropic, OpenAI, Gemini, OpenRouter, Ollama, vLLM) with complexity/privacy/cost routing, hard budget caps, retries/backoff, semantic caching, concurrent and async calls, hardware profiling, and MCP tools. |
-| [PyStreamMCP](https://github.com/Mullassery/PyStreamMCP#who-its-for--use-cases) | Query planning, source discovery, and context optimization for AI agents — Python SDK, REST API, MCP tool server, multi-endpoint orchestration, framework adapters, and an HMAC-signed webhook event endpoint. |
-| [PyContextFold](https://github.com/Mullassery/PyContextFold) | Local-first, structure-aware context optimization for LLMs (Rust core + Python/CLI): folds source code, docs, logs, and structured text into compact representations, with token budgets, repository packing, deterministic profiles, and loss always labeled. |
-| [PyVectorHound](https://github.com/Mullassery/PyVectorHound#who-its-for) | Diagnostic layer for RAG pipelines: embedding-space and retrieval metrics, BM25/reranker diagnostics, LLM-judge faithfulness checks, root-cause recommendations, drift tracking, batch evaluation, HTML/JSON reports, and opt-in int8 quantization. |
-| [PyAgentHound](https://github.com/Mullassery/PyAgentHound#who-its-for--use-cases) | Local-first AI-agent debugger: OpenTelemetry-compatible traces in SQLite, a causal execution graph, deterministic failure rules, ranked root causes, baseline diffs, safe replay, trace-based regression tests, a web UI, and optional Ollama explanations. |
-| [PyStreamPDF](https://github.com/Mullassery/PyStreamPDF#who-its-for--use-cases) | PDFium-backed PDF parsing with token-budget-aware semantic chunking, dual-tier signed caching, encrypted-PDF permission handling, OCR/validation pipelines, exact or heuristic token counts, and an optional local MCP connector. |
-| [PyStreamAI](https://github.com/Mullassery/PyStreamAI#who-its-for--use-cases) | ML deployment toolkit: canary/A-B routing, cost tracking and budgets, request scheduling, hot model reload, HTTP serving, ONNX Runtime inference, model-registry integrations, and real train/serve abstractions. |
-| [PyInterviewBot](https://github.com/Mullassery/PyInterviewBot#who-its-for) | Voice-first AI interview platform (v0.1.3): Rust WebSocket gateway, Python ASR/LLM/TTS engine, and candidate/recruiter client. Runs entirely on local faster-whisper, Ollama, and Piper models; adaptive evidence graph, resume/JD rubrics. Enterprise IAM/RBAC (OIDC, SAML 2.0, SCIM) is designed but not implemented. AI service on PyPI as [`pyinterviewbot-ai` 0.1.3](https://pypi.org/project/pyinterviewbot-ai/) (Python 3.11+). |
-| [OpenAnchor](https://github.com/Mullassery/OpenAnchor#who-its-for--use-cases) | In-process LLM token intelligence: 6D usage attribution, LangChain middleware, SQLite/in-memory stores, semantic caching, cost governance, and real OpenTelemetry span export. Privacy-safe defaults. |
+| [QuillSift](https://github.com/Mullassery/QuillSift) | Deterministic web extraction, structured content parsing and schema-validated LLM extraction |
+| [MudFish](https://github.com/Mullassery/MudFish#who-its-for--use-cases) | Rust-native asynchronous web crawling, content discovery and change tracking |
 
-### Systems & Runtimes
+> **Architecture objective:** modular, interoperable customer-data infrastructure that addresses capabilities found across enterprise platforms such as Adobe Experience Platform, mParticle, Segment, Braze and enterprise CRM ecosystems.
 
-| Repo | What it does |
+## 2. Data Engineering & Pipeline Reliability
+
+Tools that improve the reliability, quality, security and observability of modern data platforms — from source dependencies and orchestration to transformation, validation, execution and downstream activation. Every tool writes one shared findings format, and PyTaskWireCheck merges them into one report and one pass/fail release gate. **Details:** [docs/DATA_PIPELINE_RELIABILITY.md](docs/DATA_PIPELINE_RELIABILITY.md).
+
+| Project | Engineering focus |
 |---|---|
-| [TinyBridge](https://github.com/Mullassery/TinyBridge#who-its-for--use-cases) | macOS-native Linux VM runtime on Apple's Virtualization.framework: real Ubuntu guest boot, VirtioFS directory sharing, snapshots, port forwarding, cloud-init seeding, and a daemon/CLI. The macOS backend is real and working; Windows/Linux backends are unimplemented scaffolding. Installed via [Homebrew tap](https://github.com/Mullassery/homebrew-tinybridge), not PyPI. |
-| [TinyBridge-UI](https://github.com/Mullassery/TinyBridge-UI) | Native macOS SwiftUI client for TinyBridge: menu-bar control center, VM management windows, live/observed resource metrics, port-forwarding and config validation, and diagnostics with secret redaction. |
-| [PrismNote](https://github.com/Mullassery/PrismNote#who-its-for--use-cases) | Jupyter-compatible data-science notebook: Rust/Axum backend, React frontend, 15+ code languages, SQL against local engines and 9+ databases (including 8 cloud warehouses), Docker-sandboxed execution, integrated Claude/OpenAI/Ollama assistance, and semantic notebook diff/merge. Installed via PyPI or [Homebrew tap](https://github.com/Mullassery/homebrew-prismnote). |
+| [PyAirflowTester](https://github.com/Mullassery/PyAirflowTester#who-its-for--use-cases) | Airflow DAG and dbt analysis, dependency graphs, risk scoring and pipeline validation |
+| [PyDBTGuard](https://github.com/Mullassery/PyDBTGuard#who-its-for--use-cases) | dbt test intelligence, historical failure analysis and deployment risk |
+| [StatGuardian](https://github.com/Mullassery/StatGuardian#who-its-for--use-cases) | Data contracts, schema validation, statistical drift and anomaly detection |
+| [PyBeamGuard](https://github.com/Mullassery/PyBeamGuard#who-its-for--use-cases) | Static analysis and pre-flight validation for Beam, Flink and Spark |
+| [PySynthData](https://github.com/Mullassery/PySynthData#who-its-for--use-cases) | Synthetic relational data generation and statistical data quality |
+| [PyBlastRadius](https://github.com/Mullassery/PyBlastRadius) | Dependency analysis, failure propagation and infrastructure blast-radius intelligence |
+| [PyTaskWireCheck](https://github.com/Mullassery/PyTaskWireCheck) | Local-first dependency-aware task orchestration, merged reports and release gate |
+| [PyDependencyCheck](https://github.com/Mullassery/PyDependencyCheck#who-its-for--use-cases) | Dependency vulnerability, provenance and software supply-chain analysis |
+| [PyDeepMesh](https://github.com/Mullassery/PyDeepMesh) | Cross-ecosystem dependency graphs and attack-surface intelligence |
+| [PyPerfGuard](https://github.com/Mullassery/PyPerfGuard) | Benchmarking and performance regression detection |
+| [PyStreamXL](https://github.com/Mullassery/PyStreamXL#who-its-for--use-cases) | Memory-efficient Excel processing with a Rust core |
+| [CodeAtlas](https://github.com/Mullassery/CodeAtlas) | Codebase architecture analysis, dependency mapping and architectural change intelligence |
+| [PyAPICheck](https://github.com/Mullassery/PyAPICheck#who-its-for--use-cases) | API security, authorization analysis and specification drift |
+| [PyNetworkIntel](https://github.com/Mullassery/PyNetworkIntel#who-its-for--use-cases) | Network discovery, topology mapping and vulnerability intelligence |
+| [PyWeatherEnriched](https://github.com/Mullassery/PyWeatherEnriched#who-its-for) | Historical weather enrichment and analytical feature engineering |
 
-### SHER OS — an AI-native operating system, built from scratch (Rust)
+## 3. AI Engineering & LLM Infrastructure
 
-A multi-repo, in-development OS project outside the MarTech day job. Most subsystems are currently a deliberate **simulation layer** — real Rust code with real tests, but in-memory/userspace behavior rather than real hardware I/O or a bootable kernel. Each repo's README states plainly what is real vs. simulated.
+Reusable infrastructure for AI applications, intelligent agents, retrieval systems and model orchestration. **Ownership boundaries, contracts and privacy posture:** [docs/AI_ENGINEERING_ECOSYSTEM.md](docs/AI_ENGINEERING_ECOSYSTEM.md).
 
-| Repo | What it does |
+| Project | Engineering focus |
 |---|---|
-| [SHER-KERNEL](https://github.com/Mullassery/SHER-KERNEL#who-its-for--use-cases) | Userspace kernel prototype — 40 Rust crates covering a capability-based object model, priority scheduling, tiered memory bookkeeping, driver lifecycle/crash recovery, A/B transactional updates, zero-copy IPC, an AI subsystem, and Linux/POSIX name-level compatibility. Not bootable; simulation-backed. |
-| [SHER-Graphics](https://github.com/Mullassery/SHER-Graphics#who-its-for--use-cases) | GPU abstraction and rendering — pure-Rust software GPU simulation with a capability-secured runtime, plus a real ash/Vulkan FFI backend verified against MoltenVK; Mesa/OpenGL compatibility is planned. |
-| [SHER-Display](https://github.com/Mullassery/SHER-Display#who-its-for--use-cases) | Native display server, compositor, and window manager: damage-tracking compositor, per-output frame scheduling, scene graph, workspaces, focus/cursor routing, capability-based security, explicit session state, and Wayland/XWayland compatibility seams. Not yet a usable desktop. |
-| [SHER-INPUT](https://github.com/Mullassery/SHER-INPUT#who-its-for--use-cases) | Canonical, backend-independent input event stream: real Linux/evdev backend, keyboard/pointer/touch/tablet/gamepad event model, global sequencing, capture and synthetic-input contracts, crash detection, and a hardware-free test harness. |
-| [SHER-Aurora](https://github.com/Mullassery/SHER-Aurora#who-its-for--use-cases) | GNOME-style Rust design system: tokens, typography, Light/Dark/OLED/HDR themes, spring motion, sound events, 24 icons, automated WCAG contrast auditing, and 5 of 17 planned GTK4 widgets rendering real objects today. |
-| [SHER-Process-Explorer](https://github.com/Mullassery/SHER-Process-Explorer#who-its-for--use-cases) | Evidence-based Linux process investigation: hand-rolled `/proc` parsing, strace/perf/bpftrace tracing, process intelligence, deterministic "why" findings, log/crash correlation, SQLite history daemon, `.deb`/`.rpm`/AUR packaging, and an egui desktop UI. |
+| [PyInferenceManager](https://github.com/Mullassery/PyInferenceManager#who-its-for) | Multi-provider LLM inference, cost-aware routing and budget enforcement |
+| [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc#who-its-for--use-cases) | Token estimation, model pricing and inference cost intelligence |
+| [PyStreamMCP](https://github.com/Mullassery/PyStreamMCP#who-its-for--use-cases) | MCP-based source discovery, context orchestration and query planning |
+| [PyContextFold](https://github.com/Mullassery/PyContextFold) | Local-first context optimization and token-efficient repository analysis |
+| [PyVectorHound](https://github.com/Mullassery/PyVectorHound#who-its-for) | RAG evaluation, embedding diagnostics and retrieval quality analysis |
+| [PyAgentHound](https://github.com/Mullassery/PyAgentHound#who-its-for--use-cases) | Agent execution tracing, causal debugging and deterministic replay |
+| [PyStreamAI](https://github.com/Mullassery/PyStreamAI#who-its-for--use-cases) | ML model serving, deployment and inference operations |
+| [PyStreamPDF](https://github.com/Mullassery/PyStreamPDF#who-its-for--use-cases) | PDF extraction, semantic chunking and document processing |
+| [PyInterviewBot](https://github.com/Mullassery/PyInterviewBot#who-its-for) | Voice-first AI interview platform with local ASR, LLM and TTS components |
+| [OpenAnchor](https://github.com/Mullassery/OpenAnchor#who-its-for--use-cases) | LLM usage attribution, cost governance and observability |
 
-### Robotics & Simulation
+## 4. Systems Engineering & Developer Infrastructure
 
-| Repo | What it does |
+Rust-native software, operating-system concepts, virtualization and local-first engineering environments.
+
+### Systems & runtimes
+
+| Project | Engineering focus |
 |---|---|
-| [PyRoboStudio](https://github.com/Mullassery/PyRoboStudio) | Browser-based robotics visualization studio for the PyRobo* ecosystem: React 19 + dockview workspace, FastAPI sidecar with Foxglove WS, and read-only adapters for ROS 2 bags, LeRobot, PyRoboVision tracks, simulator worlds, PyNetworkIntel topology, and SyncFleet journals. Mission timeline, tracker debugger, and workspace export; read-only by design. Sidecar on [PyPI](https://pypi.org/project/pyrobostudio-sidecar/). |
-| [PyRoboFrames](https://github.com/Mullassery/PyRoboFrames#who-its-for--use-cases) | Rust-backed ML dataloader for robot-learning datasets: native LeRobot v3.0, NumPy/Torch/MLX/JAX outputs, zero-copy frames, Apple Silicon hardware video decode, format conversion (HDF5, RLDS, MCAP, ROS 2 bags), and Hugging Face/S3/GCS loading. |
-| [PyRoboReplay](https://github.com/Mullassery/PyRoboReplay#who-its-for--use-cases) | Forensic debugging and causal analysis for recorded robot missions: ROS 2 CDR decoding, mission replay/comparison, reality-gap and failure diagnosis, detection gaps, RGB+thermal fusion, Nav2 root-cause checks, and MCAP/Rerun export. |
-| [PyRoboSimulator](https://github.com/Mullassery/PyRoboSimulator#who-its-for--use-cases) | Multi-agent world simulator with real MuJoCo physics, procedural warehouse/parking/urban worlds, RGB/depth/LiDAR/thermal sensors, Gymnasium/PettingZoo adapters, and a FastAPI backend with JWT auth/SSE. Gazebo and Isaac Sim backends are not implemented. |
-| [PyRoboVision](https://github.com/Mullassery/PyRoboVision#who-its-for--use-cases) | Robot perception toolkit: Kalman + Hungarian multi-object tracking with occlusion handling, trajectory prediction, depth/3D/LiDAR/BEV occupancy utilities, IMU/GPS fusion, bring-your-own detector, ONNX export, and safety-constraint helpers. Citable via [Zenodo DOI 10.5281/zenodo.23698604](https://doi.org/10.5281/zenodo.23698604). |
-| [PyTerrainMap](https://github.com/Mullassery/PyTerrainMap#who-its-for--use-cases) | Append-only multi-robot terrain store: H3 spatial indexing with confidence decay, HTTP/HTTPS API, terrain/mobility analysis, PostgreSQL persistence, ROS 2 sensor bridge, SLAM/3D reconstruction ops, and Gaussian-splat mapping (partially implemented). |
-| [SyncFleet](https://github.com/Mullassery/SyncFleet) | Rust, SQLite-backed peer-to-peer state sync for fleets: mutual-TLS 1.3 with pinned certs and enrollment tokens, version-vector incremental replication, background peer sync with backoff, mDNS discovery, and policy-based conflict resolution (`remote_wins`/`local_wins`/`last_write_wins`/`merge_fields`). Full CRDTs and mDNS interface binding remain roadmap. [PyPI](https://pypi.org/project/syncfleet/) (CLI wrapper). |
+| [TinyBridge](https://github.com/Mullassery/TinyBridge#who-its-for--use-cases) | Native macOS Linux virtualization on Apple's Virtualization.framework |
+| [TinyBridge-UI](https://github.com/Mullassery/TinyBridge-UI) | Native SwiftUI management interface for Linux virtual machines |
+| [PrismNote](https://github.com/Mullassery/PrismNote#who-its-for--use-cases) | Jupyter-compatible engineering notebook with a Rust backend and React frontend |
 
-### Browse everything
+### SHER OS — AI-native operating system research
 
-## Python packages
+An experimental, multi-repository initiative exploring a Rust-based kernel architecture, graphics, display, process management, input systems and AI-native computing.
 
-Installable from PyPI today:
+[SHER-KERNEL](https://github.com/Mullassery/SHER-KERNEL#who-its-for--use-cases) · [SHER-Graphics](https://github.com/Mullassery/SHER-Graphics#who-its-for--use-cases) · [SHER-Display](https://github.com/Mullassery/SHER-Display#who-its-for--use-cases) · [SHER-INPUT](https://github.com/Mullassery/SHER-INPUT#who-its-for--use-cases) · [SHER-Aurora](https://github.com/Mullassery/SHER-Aurora#who-its-for--use-cases) · [SHER-Process-Explorer](https://github.com/Mullassery/SHER-Process-Explorer#who-its-for--use-cases)
 
-| Package | Project | What it gives you |
-|---|---|---|
-| `pycustomerhub` | [PyCustomerHub](https://github.com/Mullassery/PyCustomerHub) | Python client for the self-hosted CDP |
-| `pyconsent` | [PyConsent](https://github.com/Mullassery/PyConsent) | `consent.v1` contract and evaluation |
-| `pyprivacycore` | [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) | Processing registry, retention, DPIA screening (Python 3.9+) |
-| `pydsr` | [PyDSR](https://github.com/Mullassery/PyDSR) | Data-subject request orchestration and erasure registry (Python 3.9+) |
-| `squid-crm` | [Squid-CRM](https://github.com/Mullassery/Squid-CRM) | Python client for the CRM API |
-| `mudfish` | [MudFish](https://github.com/Mullassery/MudFish) | Native crawling API and CLI, with page provenance |
-| `quillsift` | [QuillSift](https://github.com/Mullassery/QuillSift) | Deterministic and LLM extraction, with provenance (Python 3.9+) |
-| `pytagshield` | [PyTagShield](https://github.com/Mullassery/PyTagShield) | Consent-aware event pipeline with an erasure check (Python 3.10+) |
-| `statguardian` | [StatGuardian](https://github.com/Mullassery/StatGuardian) | Data contracts; `statguardian[privacy]` adds declaration and DSR-coverage checks |
-| `clusteraudiencekit` | [ClusterAudienceKit](https://github.com/Mullassery/ClusterAudienceKit) | Segmentation; analytical vs activation segments with `[consent]` |
-| `syncfleet` | [SyncFleet](https://github.com/Mullassery/SyncFleet) | CLI wrapper for the Rust fleet-sync binary |
-| `pyweatherenriched` | [PyWeatherEnriched](https://github.com/Mullassery/PyWeatherEnriched) | Weather-enrichment API (Python 3.10+) |
-| `pyinterviewbot-ai` | [PyInterviewBot](https://github.com/Mullassery/PyInterviewBot) | ASR/LLM/TTS orchestration service (0.1.3, Python 3.11+) |
-| `voxora-orchestrator` | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | FastAPI campaign/call control plane with a PyDSR endpoint (0.4.0, Python 3.9+) |
-| `voxora-ai-runtime` | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Deterministic mock agent runtime (0.2.0, Python 3.9+) |
-| `voxora-voice-runtime` | [Voxora-Studio](https://github.com/Mullassery/Voxora-Studio) | Simulation-only Rust voice bridge / turn detection (0.1.0, Python 3.9+) |
-| `pyrobostudio-sidecar` | [PyRoboStudio](https://github.com/Mullassery/PyRoboStudio) | Data sidecar for the visualization studio |
+These projects are under development. Most subsystems are currently a deliberate simulation layer; each repository separates implemented functionality from simulation-backed components and planned features.
 
-All sixteen Data Pipeline Reliability & Quality tools are on PyPI too: `codeatlas-rs`, `pyairflowtester`, `pydbtguard`, `pybeamguard`, `pyapicheck`, `statguardian`, `pyperfguard`, `pytaskwirecheck`, `pyblastradius`, `pydependencycheck`, `pydeepmesh`, `pynetworkintel`, `pysynthdata`, `pystreamxl`, `pyweatherenriched` and `pyreverseetl`. `omnipilot` (OmniPilot) is published as well. Most packages require Python 3.10+; installing with the system Python 3.9 will fail by design.
+## 5. Robotics & Simulation
 
-[All repositories](https://github.com/Mullassery?tab=repositories) · Legacy combined Homebrew tap: [homebrew-formulas](https://github.com/Mullassery/homebrew-formulas) (superseded by the per-project taps above).
+Robotics software infrastructure: perception, simulation, mission analysis and multi-agent systems.
 
-## Technologies I work with
+| Project | Engineering focus |
+|---|---|
+| [PyRoboStudio](https://github.com/Mullassery/PyRoboStudio) | Robotics visualization, datasets and mission analysis |
+| [PyRoboFrames](https://github.com/Mullassery/PyRoboFrames#who-its-for--use-cases) | Robotics dataset loading and high-performance frame processing |
+| [PyRoboReplay](https://github.com/Mullassery/PyRoboReplay#who-its-for--use-cases) | Mission replay, forensic debugging and causal analysis |
+| [PyRoboSimulator](https://github.com/Mullassery/PyRoboSimulator#who-its-for--use-cases) | Multi-agent robotics simulation and sensor environments |
+| [PyRoboVision](https://github.com/Mullassery/PyRoboVision#who-its-for--use-cases) | Object tracking, perception, sensor fusion and trajectory prediction |
+| [PyTerrainMap](https://github.com/Mullassery/PyTerrainMap#who-its-for--use-cases) | Spatial terrain intelligence and multi-robot mapping |
+| [SyncFleet](https://github.com/Mullassery/SyncFleet) | Rust-based peer-to-peer fleet state synchronization |
+
+**Preprint:** [PyRoboVision: A Modular Python Framework for Multi-Object Tracking, Trajectory Prediction, and Robotic Perception](https://doi.org/10.5281/zenodo.23698604) (Zenodo, October 2026)
+
+## Technology stack
+
+**MarTech & Customer Data Platforms**
+Adobe Experience Platform · Real-Time CDP · Customer Journey Analytics · Adobe Journey Optimizer · Braze · mParticle · Segment · Customer 360 · Identity Resolution · Reverse ETL
+
+**Data Engineering & Analytics**
+Python · SQL · Apache Airflow · dbt · Apache Kafka · Apache Flink · Apache Beam · PySpark · BigQuery · Snowflake · Databricks · Microsoft Fabric
+
+**AI & Machine Learning**
+LLMs · RAG · LangChain · LangGraph · LlamaIndex · Hugging Face · Ollama · Vector Databases · MCP · Model Inference · Agent Orchestration
+
+**Programming & Systems**
+Python · Rust · TypeScript · JavaScript · Swift · SQL
+
+**Cloud & Infrastructure**
+GCP · Azure · AWS · Docker · Kubernetes · Terraform · Linux · PostgreSQL · Redis
 
 <details>
-<summary><strong>MarTech, data, cloud, AI, and infrastructure stack</strong></summary>
+<summary><strong>Full tool list</strong>: data platforms, RAG, agents, MCP, IaC, identity, IoT</summary>
 
 **MarTech & Customer Data Platforms**
 Adobe RT-CDP, Braze, mParticle, Segment CDP, customer journey orchestration, identity resolution, real-time activation, Hightouch / Reverse ETL
@@ -357,22 +232,52 @@ Raspberry Pi 5, ESP32, MQTT (Eclipse / RabbitMQ), Node-RED, AWS IoT Core, AWS Io
 
 </details>
 
-## How I build
+## Open source & Python packages
 
-- **State the real status.** READMEs distinguish shipped, planned, simulated, and known-broken work.
-- **No fake stubs.** A feature is implemented or removed — not left pretending to work.
-- **Show the evidence.** Tests, real browser runs, and confidence labels instead of confident guesses.
-- **Keep it local-first.** Diagnostics should run on your machine, without sending telemetry to a service.
+I publish reusable Python libraries and Rust-powered engineering tools: **51 packages on PyPI, 11,440 downloads in the last 30 days** (snapshot: 20 December 2026; downloads include CI and automated installs, so they are not a count of users).
 
-Portfolio-wide audits track **confirmed** and **unverified** issues separately. Unverified items stay documented until tested or disproven — they are not dismissed. See the [open issues register](https://github.com/Mullassery/Mullassery/blob/main/docs/internal/OPEN_ISSUES.md).
+- [Python packages, download snapshots and live package-health badges](docs/PACKAGES.md)
+- [PyPI profile](https://pypi.org/user/Mullassery/)
+- [All GitHub repositories](https://github.com/Mullassery?tab=repositories)
 
-## Contact
+Each repository has its own installation instructions, documentation, architecture, tests and release information. Several tools share similar names (the `Py*Guard`, `Py*Check` and `Py*Hound` families); each of those repos opens with a short **"Which project do I need?"** table.
+
+## Engineering principles
+
+- **Architecture before implementation.** Define responsibilities, interfaces and contracts first.
+- **Reliability by design.** Account for retries, failures, idempotency and recovery.
+- **Security and privacy as requirements.** Access control, consent and data minimization are engineering requirements, not add-ons.
+- **Evidence-driven development.** Validate features through tests, reproducible runs and observable results.
+- **Modularity.** Independent components that work alone and integrate through explicit contracts.
+- **Transparency.** Clearly distinguish implemented, experimental, simulated and planned functionality — no fake stubs.
+- **Open-source quality.** Documentation, automated tests, versioning and reproducible builds.
+
+Portfolio-wide audits track **confirmed** and **unverified** issues separately; see the [open issues register](https://github.com/Mullassery/Mullassery/blob/main/docs/internal/OPEN_ISSUES.md).
+
+## Professional background
+
+Solutions Architect with more than a decade of experience across enterprise technology, marketing technology, customer data platforms, analytics and cloud data solutions, at IBM, Wipro, IPG Mediabrands and other enterprise environments.
+
+My architectural specialization includes:
+
+- Enterprise Customer Data Platforms and Customer 360
+- Adobe Experience Platform and Real-Time CDP
+- Marketing automation and customer journey orchestration
+- Identity resolution and real-time customer activation
+- Enterprise data architecture and cloud data engineering on Google Cloud and Azure
+- Privacy-aware customer data processing
+
+**Education:** MBA, Jansons School of Business · B.Com, Mar Ivanios College
+
+## Connect
 
 - **Email:** [mullassery@gmail.com](mailto:mullassery@gmail.com)
 - **LinkedIn:** [georgi-mullassery](https://www.linkedin.com/in/georgi-mullassery/)
 - **GitHub:** [github.com/Mullassery](https://github.com/Mullassery)
 - **Location:** Bengaluru, India
 
-Always happy to talk customer data platforms, marketing data pipelines, tracking/consent audits, or the tooling that makes them reliable.
+Happy to discuss enterprise MarTech architecture, Customer Data Platforms, data engineering, AI infrastructure, open-source software and systems engineering.
 
-If a project here saves you time, a star on the repo helps other engineers find it.
+---
+
+<p align="center"><em>Architecting customer-data ecosystems. Building reliable engineering infrastructure. Exploring what comes next.</em></p>
