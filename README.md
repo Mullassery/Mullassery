@@ -146,7 +146,7 @@ Reusable infrastructure for AI applications, intelligent agents, retrieval syste
 
 ## 4. Systems Engineering & Developer Infrastructure
 
-Rust-native software, operating-system concepts, virtualization and local-first engineering environments.
+Rust-native software, virtualization and local-first engineering environments.
 
 ### Systems & runtimes
 
@@ -155,14 +155,6 @@ Rust-native software, operating-system concepts, virtualization and local-first 
 | [TinyBridge](https://github.com/Mullassery/TinyBridge#who-its-for--use-cases) | Native macOS Linux virtualization on Apple's Virtualization.framework |
 | [TinyBridge-UI](https://github.com/Mullassery/TinyBridge-UI) | Native SwiftUI management interface for Linux virtual machines |
 | [PrismNote](https://github.com/Mullassery/PrismNote#who-its-for--use-cases) | Jupyter-compatible engineering notebook with a Rust backend and React frontend |
-
-### SHER OS — AI-native operating system research
-
-An experimental, multi-repository initiative exploring a Rust-based kernel architecture, graphics, display, process management, input systems and AI-native computing.
-
-[SHER-KERNEL](https://github.com/Mullassery/SHER-KERNEL#who-its-for--use-cases) · [SHER-Graphics](https://github.com/Mullassery/SHER-Graphics#who-its-for--use-cases) · [SHER-Display](https://github.com/Mullassery/SHER-Display#who-its-for--use-cases) · [SHER-INPUT](https://github.com/Mullassery/SHER-INPUT#who-its-for--use-cases) · [SHER-Aurora](https://github.com/Mullassery/SHER-Aurora#who-its-for--use-cases) · [SHER-Process-Explorer](https://github.com/Mullassery/SHER-Process-Explorer#who-its-for--use-cases)
-
-These projects are under development. Most subsystems are currently a deliberate simulation layer; each repository separates implemented functionality from simulation-backed components and planned features.
 
 ## 5. Robotics & Simulation
 
